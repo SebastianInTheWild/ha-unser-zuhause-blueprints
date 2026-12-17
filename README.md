@@ -139,13 +139,19 @@ Je Jahreszeit:
 | Uhrzeit | Feste Zeit |
 | Sonnenaufgang / Sonnenuntergang | Versatz (negativ = vorher), Frühestens und Spätestens; alles kann leer bleiben |
 
+#### Aus „Unser Zuhause“
+
+Mit der Integration Unser Zuhause ab 1.1.0 trägst du Feiertagskalender, Jahreszeit-Sensor und die Labels je
+Himmelsrichtung einmal dort ein. Die Felder im Blueprint bleiben dann leer; eigene Einträge haben Vorrang. Der
+Hitzeschutz läuft, sobald ein Temperatursensor gewählt ist. Ohne die Integration trägst du alles hier ein.
+
 #### Frühestens / spätestens
 
 Beim Sonnenstand je Jahreszeit, Öffnen/Schließen und Mo–Fr/Sa/So einzeln einstellbar. Beispiel: Öffnen bei
 Sonnenaufgang, aber nicht vor 06:30 Uhr. Leer heißt: keine Grenze.
 
-Der Blueprint berechnet die Sonnenzeit selbst (gespiegelt am Sonnenhöchststand). Sie kann etwa 2 Minuten vom
-echten Sonnenauf- oder -untergang abweichen.
+Mit der Integration Unser Zuhause ab 1.1.0 kommen Sonnenauf- und -untergang exakt von dort. Ohne sie berechnet der
+Blueprint die Zeit selbst (gespiegelt am Sonnenhöchststand) und kann etwa 2 Minuten abweichen.
 
 #### Aussperrschutz
 

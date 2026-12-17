@@ -60,8 +60,9 @@ blueprint:
                 - domain: cover
         season_entity:
           name: Jahreszeit-Sensor
-          description: Sensor der Integration Jahreszeit.
-          default: sensor.season
+          description: >-
+            Leer = aus „Unser Zuhause“ (Rollladen-Einstellungen), sonst sensor.season.
+          default: []
           selector:
             entity:
               filter:
@@ -70,8 +71,8 @@ blueprint:
         holidays:
           name: Feiertagskalender
           description: >-
-            Optional. An Tagen mit Eintrag gelten die Zeiten für Sa/So. Der Kalender
-            darf nur freie Tage enthalten.
+            An Tagen mit Eintrag gelten die Zeiten für Sa/So. Nur Kalender mit freien
+            Tagen. Leer = aus „Unser Zuhause“.
           default: []
           selector:
             entity:
@@ -86,7 +87,7 @@ blueprint:
       description: >-
         Höhe: 100 % = ganz offen. Je Tagesart Uhrzeit, Sonnenaufgang oder gar nicht.
         Bei Sonnenaufgang sind Versatz, Frühestens und Spätestens möglich (leer = ohne).
-        Die Zeit wird berechnet und kann um wenige Minuten abweichen.
+        Exakte Sonnenzeit mit „Unser Zuhause“, sonst etwa 2 Minuten Abweichung.
       collapsed: true
       input:
         spring_position_open:
@@ -170,7 +171,7 @@ blueprint:
       description: >-
         Höhe: 0 % = ganz zu. Je Tagesart Uhrzeit, Sonnenuntergang oder gar nicht.
         Bei Sonnenuntergang sind Versatz, Frühestens und Spätestens möglich (leer = ohne).
-        Die Zeit wird berechnet und kann um wenige Minuten abweichen.
+        Exakte Sonnenzeit mit „Unser Zuhause“, sonst etwa 2 Minuten Abweichung.
       collapsed: true
       input:
         spring_position_close:
@@ -256,7 +257,7 @@ blueprint:
       description: >-
         Höhe: 100 % = ganz offen. Je Tagesart Uhrzeit, Sonnenaufgang oder gar nicht.
         Bei Sonnenaufgang sind Versatz, Frühestens und Spätestens möglich (leer = ohne).
-        Die Zeit wird berechnet und kann um wenige Minuten abweichen.
+        Exakte Sonnenzeit mit „Unser Zuhause“, sonst etwa 2 Minuten Abweichung.
       collapsed: true
       input:
         summer_position_open:
@@ -340,7 +341,7 @@ blueprint:
       description: >-
         Höhe: 0 % = ganz zu. Je Tagesart Uhrzeit, Sonnenuntergang oder gar nicht.
         Bei Sonnenuntergang sind Versatz, Frühestens und Spätestens möglich (leer = ohne).
-        Die Zeit wird berechnet und kann um wenige Minuten abweichen.
+        Exakte Sonnenzeit mit „Unser Zuhause“, sonst etwa 2 Minuten Abweichung.
       collapsed: true
       input:
         summer_position_close:
@@ -426,7 +427,7 @@ blueprint:
       description: >-
         Höhe: 100 % = ganz offen. Je Tagesart Uhrzeit, Sonnenaufgang oder gar nicht.
         Bei Sonnenaufgang sind Versatz, Frühestens und Spätestens möglich (leer = ohne).
-        Die Zeit wird berechnet und kann um wenige Minuten abweichen.
+        Exakte Sonnenzeit mit „Unser Zuhause“, sonst etwa 2 Minuten Abweichung.
       collapsed: true
       input:
         autumn_position_open:
@@ -510,7 +511,7 @@ blueprint:
       description: >-
         Höhe: 0 % = ganz zu. Je Tagesart Uhrzeit, Sonnenuntergang oder gar nicht.
         Bei Sonnenuntergang sind Versatz, Frühestens und Spätestens möglich (leer = ohne).
-        Die Zeit wird berechnet und kann um wenige Minuten abweichen.
+        Exakte Sonnenzeit mit „Unser Zuhause“, sonst etwa 2 Minuten Abweichung.
       collapsed: true
       input:
         autumn_position_close:
@@ -596,7 +597,7 @@ blueprint:
       description: >-
         Höhe: 100 % = ganz offen. Je Tagesart Uhrzeit, Sonnenaufgang oder gar nicht.
         Bei Sonnenaufgang sind Versatz, Frühestens und Spätestens möglich (leer = ohne).
-        Die Zeit wird berechnet und kann um wenige Minuten abweichen.
+        Exakte Sonnenzeit mit „Unser Zuhause“, sonst etwa 2 Minuten Abweichung.
       collapsed: true
       input:
         winter_position_open:
@@ -680,7 +681,7 @@ blueprint:
       description: >-
         Höhe: 0 % = ganz zu. Je Tagesart Uhrzeit, Sonnenuntergang oder gar nicht.
         Bei Sonnenuntergang sind Versatz, Frühestens und Spätestens möglich (leer = ohne).
-        Die Zeit wird berechnet und kann um wenige Minuten abweichen.
+        Exakte Sonnenzeit mit „Unser Zuhause“, sonst etwa 2 Minuten Abweichung.
       collapsed: true
       input:
         winter_position_close:
@@ -884,12 +885,12 @@ blueprint:
         heat_north_enabled:
           name: "Aktiv"
           description: Die Sonne trifft eine Nordseite nur im Sommer früh morgens und abends.
-          default: false
+          default: true
           selector:
             boolean: {}
         heat_north_covers:
           name: "Rollläden"
-          description: Einzelne Rollläden, Labels, Bereiche oder Etagen.
+          description: Leer = die Labels aus „Unser Zuhause“ (Rollladen-Einstellungen).
           default: {}
           selector:
             target:
@@ -923,12 +924,12 @@ blueprint:
         heat_east_enabled:
           name: "Aktiv"
           description: Vormittagssonne.
-          default: false
+          default: true
           selector:
             boolean: {}
         heat_east_covers:
           name: "Rollläden"
-          description: Einzelne Rollläden, Labels, Bereiche oder Etagen.
+          description: Leer = die Labels aus „Unser Zuhause“ (Rollladen-Einstellungen).
           default: {}
           selector:
             target:
@@ -962,12 +963,12 @@ blueprint:
         heat_south_enabled:
           name: "Aktiv"
           description: Mittagssonne.
-          default: false
+          default: true
           selector:
             boolean: {}
         heat_south_covers:
           name: "Rollläden"
-          description: Einzelne Rollläden, Labels, Bereiche oder Etagen.
+          description: Leer = die Labels aus „Unser Zuhause“ (Rollladen-Einstellungen).
           default: {}
           selector:
             target:
@@ -1001,12 +1002,12 @@ blueprint:
         heat_west_enabled:
           name: "Aktiv"
           description: Nachmittags- und Abendsonne.
-          default: false
+          default: true
           selector:
             boolean: {}
         heat_west_covers:
           name: "Rollläden"
-          description: Einzelne Rollläden, Labels, Bereiche oder Etagen.
+          description: Leer = die Labels aus „Unser Zuhause“ (Rollladen-Einstellungen).
           default: {}
           selector:
             target:
@@ -1071,9 +1072,11 @@ max: 10
 trace:
   stored_traces: 20
 
+# Namen, die hier stehen, dürfen unten in variables nicht neu berechnet werden:
+# Home Assistant fasst beide Blöcke zusammen und behält die Reihenfolge von hier.
 trigger_variables:
-  season_entity: !input season_entity
-  holidays: !input holidays
+  season_input: !input season_entity
+  holidays_input: !input holidays
   slots_open:
     spring_wd: !input spring_wd_open
     spring_we: !input spring_we_open
@@ -1094,22 +1097,18 @@ trigger_variables:
     winter_we: !input winter_we_close
   north_azimuth: !input north_azimuth
   heat_north_enabled: !input heat_north_enabled
-  heat_north_covers: !input heat_north_covers
   heat_north_azimuth_from: "{{ (north_azimuth + 270) % 360 }}"
   heat_north_azimuth_to: "{{ (north_azimuth + 90) % 360 }}"
   heat_north_elevation: !input heat_north_elevation
   heat_east_enabled: !input heat_east_enabled
-  heat_east_covers: !input heat_east_covers
   heat_east_azimuth_from: "{{ (north_azimuth + 60) % 360 }}"
   heat_east_azimuth_to: "{{ (north_azimuth + 150) % 360 }}"
   heat_east_elevation: !input heat_east_elevation
   heat_south_enabled: !input heat_south_enabled
-  heat_south_covers: !input heat_south_covers
   heat_south_azimuth_from: "{{ (north_azimuth + 120) % 360 }}"
   heat_south_azimuth_to: "{{ (north_azimuth + 240) % 360 }}"
   heat_south_elevation: !input heat_south_elevation
   heat_west_enabled: !input heat_west_enabled
-  heat_west_covers: !input heat_west_covers
   heat_west_azimuth_from: "{{ (north_azimuth + 210) % 360 }}"
   heat_west_azimuth_to: "{{ (north_azimuth + 300) % 360 }}"
   heat_west_elevation: !input heat_west_elevation
@@ -1117,7 +1116,10 @@ trigger_variables:
   heat_threshold: !input heat_threshold
 
 variables:
-  season_entity: !input season_entity
+  # Sensor „Rollladen-Einstellungen“ der Integration Unser Zuhause, falls vorhanden
+  uz: "{{ (integration_entities('unser_zuhause') | select('is_state_attr', 'uz_type', 'shutters') | list + ['sensor.none']) | first }}"
+  season_input: !input season_entity
+  season_entity: "{{ season_input or state_attr(uz, 'season_entity') or 'sensor.season' }}"
   house_mode: !input house_mode
   away_state: !input away_state
   away: "{{ is_state(house_mode, away_state) }}"
@@ -1127,31 +1129,36 @@ variables:
   cover_target: !input covers
   exclude_open: !input exclude_open
   exclude_close: !input exclude_close
-  holidays: !input holidays
+  holidays_input: !input holidays
+  holidays: "{{ holidays_input or state_attr(uz, 'holidays') or [] }}"
   doors: !input doors
   heat_sensor: !input heat_sensor
   heat_threshold: !input heat_threshold
   north_azimuth: !input north_azimuth
   zone_inputs:
     - active: !input heat_north_enabled
+      direction: north
       covers: !input heat_north_covers
       position: !input heat_north_position
       azimuth_from: "{{ (north_azimuth + 270) % 360 }}"
       azimuth_to: "{{ (north_azimuth + 90) % 360 }}"
       elevation: !input heat_north_elevation
     - active: !input heat_east_enabled
+      direction: east
       covers: !input heat_east_covers
       position: !input heat_east_position
       azimuth_from: "{{ (north_azimuth + 60) % 360 }}"
       azimuth_to: "{{ (north_azimuth + 150) % 360 }}"
       elevation: !input heat_east_elevation
     - active: !input heat_south_enabled
+      direction: south
       covers: !input heat_south_covers
       position: !input heat_south_position
       azimuth_from: "{{ (north_azimuth + 120) % 360 }}"
       azimuth_to: "{{ (north_azimuth + 240) % 360 }}"
       elevation: !input heat_south_elevation
     - active: !input heat_west_enabled
+      direction: west
       covers: !input heat_west_covers
       position: !input heat_west_position
       azimuth_from: "{{ (north_azimuth + 210) % 360 }}"
@@ -1162,7 +1169,10 @@ variables:
     {% macro as_list(v) %}{{ ([v] if v is string else v or []) | to_json }}{% endmacro %}
     {% set out = namespace(zones=[]) %}
     {% for z in zone_inputs %}
-      {% set t = z.covers or {} %}
+      {% set t = z.covers if z.covers is mapping else {'entity_id': z.covers or []} %}
+      {% if not (t.values() | select | list) %}
+        {% set t = {'label_id': state_attr(uz, z.direction) or []} %}
+      {% endif %}
       {% set ns = namespace(
            areas=as_list(t.area_id | default([])) | from_json,
            devices=as_list(t.device_id | default([])) | from_json,
@@ -1242,24 +1252,37 @@ triggers:
   - trigger: template
     id: open
     value_template: >-
+      {% set uz = (integration_entities('unser_zuhause') | select('is_state_attr', 'uz_type', 'shutters') | list + ['sensor.none']) | first %}
+      {% set season_e = season_input or state_attr(uz, 'season_entity') or 'sensor.season' %}
       {% set day = 'we' if now().isoweekday() > 5
-           or holidays | select('is_state', 'on') | list | count > 0 else 'wd' %}
-      {% set c = slots_open.get(states(season_entity) ~ '_' ~ day, {}) %}
+           or (holidays_input or state_attr(uz, 'holidays') or [])
+              | select('is_state', 'on') | list | count > 0 else 'wd' %}
+      {% set c = slots_open.get(states(season_e) ~ '_' ~ day, {}) %}
       {% set t = none %}
       {% if c.active_choice == 'Uhrzeit' and c.get('Uhrzeit') %}
         {% set t = today_at(c.get('Uhrzeit')) %}
       {% elif c.active_choice == 'Sonnenaufgang' %}
-        {% set noon = state_attr('sun.sun', 'next_noon') %}
-        {% set other = state_attr('sun.sun', 'next_setting') %}
-        {% if noon and other %}
-          {# Gespiegelt am Sonnenhöchststand: Diese Werte ändern sich rund um das Ereignis nicht. #}
-          {% set noon = as_datetime(noon) %}
-          {% set other = as_datetime(other) %}
-          {% set noon = noon - timedelta(days=(as_local(noon).date() - now().date()).days) %}
-          {% set other = other - timedelta(days=(as_local(other).date() - now().date()).days) %}
+        {# Exakt aus „Unser Zuhause“, sonst aus sun.sun berechnet #}
+        {% set base = none %}
+        {% set exact = state_attr(uz, 'sunrise') %}
+        {% if exact and as_local(as_datetime(exact)).date() == now().date() %}
+          {% set base = as_datetime(exact) %}
+        {% else %}
+          {% set noon = state_attr('sun.sun', 'next_noon') %}
+          {% set other = state_attr('sun.sun', 'next_setting') %}
+          {% if noon and other %}
+            {# Gespiegelt am Sonnenhöchststand: Diese Werte ändern sich rund um das Ereignis nicht. #}
+            {% set noon = as_datetime(noon) %}
+            {% set other = as_datetime(other) %}
+            {% set noon = noon - timedelta(days=(as_local(noon).date() - now().date()).days) %}
+            {% set other = other - timedelta(days=(as_local(other).date() - now().date()).days) %}
+            {% set base = noon + (noon - other) %}
+          {% endif %}
+        {% endif %}
+        {% if base is not none %}
           {% set cfg = c.get('Sonnenaufgang') or {} %}
           {% set o = cfg.get('offset') or {} %}
-          {% set t = noon + (noon - other) + timedelta(
+          {% set t = base + timedelta(
                days=o.get('days', 0), hours=o.get('hours', 0),
                minutes=o.get('minutes', 0), seconds=o.get('seconds', 0)) %}
           {% if cfg.get('early') and cfg.get('early')[:5] != '00:00' %}
@@ -1274,24 +1297,37 @@ triggers:
   - trigger: template
     id: close
     value_template: >-
+      {% set uz = (integration_entities('unser_zuhause') | select('is_state_attr', 'uz_type', 'shutters') | list + ['sensor.none']) | first %}
+      {% set season_e = season_input or state_attr(uz, 'season_entity') or 'sensor.season' %}
       {% set day = 'we' if now().isoweekday() > 5
-           or holidays | select('is_state', 'on') | list | count > 0 else 'wd' %}
-      {% set c = slots_close.get(states(season_entity) ~ '_' ~ day, {}) %}
+           or (holidays_input or state_attr(uz, 'holidays') or [])
+              | select('is_state', 'on') | list | count > 0 else 'wd' %}
+      {% set c = slots_close.get(states(season_e) ~ '_' ~ day, {}) %}
       {% set t = none %}
       {% if c.active_choice == 'Uhrzeit' and c.get('Uhrzeit') %}
         {% set t = today_at(c.get('Uhrzeit')) %}
       {% elif c.active_choice == 'Sonnenuntergang' %}
-        {% set noon = state_attr('sun.sun', 'next_noon') %}
-        {% set other = state_attr('sun.sun', 'next_rising') %}
-        {% if noon and other %}
-          {# Gespiegelt am Sonnenhöchststand: Diese Werte ändern sich rund um das Ereignis nicht. #}
-          {% set noon = as_datetime(noon) %}
-          {% set other = as_datetime(other) %}
-          {% set noon = noon - timedelta(days=(as_local(noon).date() - now().date()).days) %}
-          {% set other = other - timedelta(days=(as_local(other).date() - now().date()).days) %}
+        {# Exakt aus „Unser Zuhause“, sonst aus sun.sun berechnet #}
+        {% set base = none %}
+        {% set exact = state_attr(uz, 'sunset') %}
+        {% if exact and as_local(as_datetime(exact)).date() == now().date() %}
+          {% set base = as_datetime(exact) %}
+        {% else %}
+          {% set noon = state_attr('sun.sun', 'next_noon') %}
+          {% set other = state_attr('sun.sun', 'next_rising') %}
+          {% if noon and other %}
+            {# Gespiegelt am Sonnenhöchststand: Diese Werte ändern sich rund um das Ereignis nicht. #}
+            {% set noon = as_datetime(noon) %}
+            {% set other = as_datetime(other) %}
+            {% set noon = noon - timedelta(days=(as_local(noon).date() - now().date()).days) %}
+            {% set other = other - timedelta(days=(as_local(other).date() - now().date()).days) %}
+            {% set base = noon + (noon - other) %}
+          {% endif %}
+        {% endif %}
+        {% if base is not none %}
           {% set cfg = c.get('Sonnenuntergang') or {} %}
           {% set o = cfg.get('offset') or {} %}
-          {% set t = noon + (noon - other) + timedelta(
+          {% set t = base + timedelta(
                days=o.get('days', 0), hours=o.get('hours', 0),
                minutes=o.get('minutes', 0), seconds=o.get('seconds', 0)) %}
           {% if cfg.get('early') and cfg.get('early')[:5] != '00:00' %}
@@ -1327,7 +1363,7 @@ triggers:
          and (heat_north_azimuth_from <= az <= heat_north_azimuth_to
               if heat_north_azimuth_from <= heat_north_azimuth_to
               else az >= heat_north_azimuth_from or az <= heat_north_azimuth_to)) }}
-    enabled: "{{ heat_north_enabled and heat_north_covers | count > 0 and heat_sensor | count > 0 }}"
+    enabled: "{{ heat_north_enabled and heat_sensor | count > 0 }}"
   - trigger: template
     id: heat_end
     value_template: >-
@@ -1337,7 +1373,7 @@ triggers:
          and (heat_north_azimuth_from <= az <= heat_north_azimuth_to
               if heat_north_azimuth_from <= heat_north_azimuth_to
               else az >= heat_north_azimuth_from or az <= heat_north_azimuth_to)) }}
-    enabled: "{{ heat_north_enabled and heat_north_covers | count > 0 and heat_sensor | count > 0 }}"
+    enabled: "{{ heat_north_enabled and heat_sensor | count > 0 }}"
   - trigger: template
     id: heat_start
     value_template: >-
@@ -1347,7 +1383,7 @@ triggers:
          and (heat_east_azimuth_from <= az <= heat_east_azimuth_to
               if heat_east_azimuth_from <= heat_east_azimuth_to
               else az >= heat_east_azimuth_from or az <= heat_east_azimuth_to)) }}
-    enabled: "{{ heat_east_enabled and heat_east_covers | count > 0 and heat_sensor | count > 0 }}"
+    enabled: "{{ heat_east_enabled and heat_sensor | count > 0 }}"
   - trigger: template
     id: heat_end
     value_template: >-
@@ -1357,7 +1393,7 @@ triggers:
          and (heat_east_azimuth_from <= az <= heat_east_azimuth_to
               if heat_east_azimuth_from <= heat_east_azimuth_to
               else az >= heat_east_azimuth_from or az <= heat_east_azimuth_to)) }}
-    enabled: "{{ heat_east_enabled and heat_east_covers | count > 0 and heat_sensor | count > 0 }}"
+    enabled: "{{ heat_east_enabled and heat_sensor | count > 0 }}"
   - trigger: template
     id: heat_start
     value_template: >-
@@ -1367,7 +1403,7 @@ triggers:
          and (heat_south_azimuth_from <= az <= heat_south_azimuth_to
               if heat_south_azimuth_from <= heat_south_azimuth_to
               else az >= heat_south_azimuth_from or az <= heat_south_azimuth_to)) }}
-    enabled: "{{ heat_south_enabled and heat_south_covers | count > 0 and heat_sensor | count > 0 }}"
+    enabled: "{{ heat_south_enabled and heat_sensor | count > 0 }}"
   - trigger: template
     id: heat_end
     value_template: >-
@@ -1377,7 +1413,7 @@ triggers:
          and (heat_south_azimuth_from <= az <= heat_south_azimuth_to
               if heat_south_azimuth_from <= heat_south_azimuth_to
               else az >= heat_south_azimuth_from or az <= heat_south_azimuth_to)) }}
-    enabled: "{{ heat_south_enabled and heat_south_covers | count > 0 and heat_sensor | count > 0 }}"
+    enabled: "{{ heat_south_enabled and heat_sensor | count > 0 }}"
   - trigger: template
     id: heat_start
     value_template: >-
@@ -1387,7 +1423,7 @@ triggers:
          and (heat_west_azimuth_from <= az <= heat_west_azimuth_to
               if heat_west_azimuth_from <= heat_west_azimuth_to
               else az >= heat_west_azimuth_from or az <= heat_west_azimuth_to)) }}
-    enabled: "{{ heat_west_enabled and heat_west_covers | count > 0 and heat_sensor | count > 0 }}"
+    enabled: "{{ heat_west_enabled and heat_sensor | count > 0 }}"
   - trigger: template
     id: heat_end
     value_template: >-
@@ -1397,11 +1433,11 @@ triggers:
          and (heat_west_azimuth_from <= az <= heat_west_azimuth_to
               if heat_west_azimuth_from <= heat_west_azimuth_to
               else az >= heat_west_azimuth_from or az <= heat_west_azimuth_to)) }}
-    enabled: "{{ heat_west_enabled and heat_west_covers | count > 0 and heat_sensor | count > 0 }}"
+    enabled: "{{ heat_west_enabled and heat_sensor | count > 0 }}"
   - trigger: homeassistant
     event: start
     id: heat_start
-    enabled: "{{ heat_sensor | count > 0 and (heat_north_enabled and heat_north_covers | count > 0 or heat_east_enabled and heat_east_covers | count > 0 or heat_south_enabled and heat_south_covers | count > 0 or heat_west_enabled and heat_west_covers | count > 0) }}"
+    enabled: "{{ heat_sensor | count > 0 and (heat_north_enabled or heat_east_enabled or heat_south_enabled or heat_west_enabled) }}"
 
 
 actions:
