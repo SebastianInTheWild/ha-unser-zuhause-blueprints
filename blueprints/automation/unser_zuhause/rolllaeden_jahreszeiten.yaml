@@ -24,56 +24,773 @@ blueprint:
   homeassistant:
     min_version: "2026.8.0"
   input:
-    covers:
-      name: Rollläden
-      description: Rollläden, Bereiche oder Etagen, die gemeinsam gefahren werden.
-      selector:
-        target:
-          entity:
-            domain: cover
-    exclude_open:
-      name: Nie automatisch öffnen
+    # ----- Grundeinstellungen -----
+    basics:
+      name: Grundeinstellungen
+      icon: mdi:window-shutter
       description: >-
-        Diese Rollläden werden nie automatisch geöffnet, auch wenn sie oben über
-        einen Bereich oder eine Etage ausgewählt sind.
-      default: []
-      selector:
-        entity:
-          multiple: true
-          filter:
-            - domain: cover
-    exclude_close:
-      name: Nie automatisch schließen
-      description: Diese Rollläden werden nie automatisch geschlossen oder abgesenkt.
-      default: []
-      selector:
-        entity:
-          multiple: true
-          filter:
-            - domain: cover
-    season_entity:
-      name: Jahreszeit-Sensor
-      description: Sensor der Integration Jahreszeit.
-      default: sensor.season
-      selector:
-        entity:
-          filter:
-            - integration: season
-              domain: sensor
-    holidays:
-      name: Feiertagskalender
+        Welche Rollläden fahren. Darunter je Jahreszeit ein Abschnitt zum Öffnen und einer zum Schließen.
+      input:
+        covers:
+          name: Rollläden
+          description: Rollläden, Bereiche oder Etagen, die gemeinsam gefahren werden.
+          selector:
+            target:
+              entity:
+                domain: cover
+        exclude_open:
+          name: Nie automatisch öffnen
+          description: >-
+            Diese Rollläden werden nie automatisch geöffnet, auch wenn sie oben über
+            einen Bereich oder eine Etage ausgewählt sind.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: cover
+        exclude_close:
+          name: Nie automatisch schließen
+          description: Diese Rollläden werden nie automatisch geschlossen oder abgesenkt.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: cover
+        season_entity:
+          name: Jahreszeit-Sensor
+          description: Sensor der Integration Jahreszeit.
+          default: sensor.season
+          selector:
+            entity:
+              filter:
+                - integration: season
+                  domain: sensor
+        holidays:
+          name: Feiertagskalender
+          description: >-
+            Optional. An Tagen mit Eintrag gelten die Zeiten für Sa/So. Der Kalender
+            darf nur freie Tage enthalten.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: [calendar, binary_sensor, input_boolean]
+
+    # ----- Zeitplan je Jahreszeit -----
+    spring_open:
+      name: Frühling · Öffnen
+      icon: mdi:flower
       description: >-
-        Optional. An Tagen mit Eintrag gelten die Zeiten für Sa/So. Der Kalender
-        darf nur freie Tage enthalten.
-      default: []
-      selector:
-        entity:
-          multiple: true
-          filter:
-            - domain: [calendar, binary_sensor, input_boolean]
+        Höhe: 100 % = ganz offen. „Uhrzeit“ gilt nur beim Auslöser Uhrzeit.
+        Versatz (negativ = vorher), frühestens und spätestens gelten nur beim Auslöser Sonnenaufgang.
+        00:00 bei frühestens und 23:59 bei spätestens bedeuten: keine Grenze.
+      collapsed: true
+      input:
+        spring_position_open:
+          name: "Höhe"
+          default: 100
+          selector:
+            number:
+              min: 0
+              max: 100
+              unit_of_measurement: "%"
+              mode: slider
+        spring_wd_open_mode:
+          name: "Mo–Fr · Auslöser"
+          default: time
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Uhrzeit
+                  value: time
+                - label: Sonnenaufgang
+                  value: sun
+                - label: Nicht öffnen
+                  value: "none"
+        spring_wd_open_time:
+          name: "Mo–Fr · Uhrzeit"
+          default: "06:30:00"
+          selector:
+            time: {}
+        spring_wd_open_offset:
+          name: "Mo–Fr · Versatz zum Sonnenaufgang"
+          default:
+            minutes: 0
+          selector:
+            duration:
+              allow_negative: true
+        spring_wd_open_early:
+          name: "Mo–Fr · frühestens"
+          default: "00:00:00"
+          selector:
+            time: {}
+        spring_wd_open_late:
+          name: "Mo–Fr · spätestens"
+          default: "23:59:00"
+          selector:
+            time: {}
+        spring_we_open_mode:
+          name: "Sa/So · Auslöser"
+          default: time
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Uhrzeit
+                  value: time
+                - label: Sonnenaufgang
+                  value: sun
+                - label: Nicht öffnen
+                  value: "none"
+        spring_we_open_time:
+          name: "Sa/So · Uhrzeit"
+          default: "08:30:00"
+          selector:
+            time: {}
+        spring_we_open_offset:
+          name: "Sa/So · Versatz zum Sonnenaufgang"
+          default:
+            minutes: 0
+          selector:
+            duration:
+              allow_negative: true
+        spring_we_open_early:
+          name: "Sa/So · frühestens"
+          default: "00:00:00"
+          selector:
+            time: {}
+        spring_we_open_late:
+          name: "Sa/So · spätestens"
+          default: "23:59:00"
+          selector:
+            time: {}
+    spring_close:
+      name: Frühling · Schließen
+      icon: mdi:flower
+      description: >-
+        Höhe: 0 % = ganz zu. „Uhrzeit“ gilt nur beim Auslöser Uhrzeit.
+        Versatz (negativ = vorher), frühestens und spätestens gelten nur beim Auslöser Sonnenuntergang.
+        00:00 bei frühestens und 23:59 bei spätestens bedeuten: keine Grenze.
+      collapsed: true
+      input:
+        spring_position_close:
+          name: "Höhe"
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 100
+              unit_of_measurement: "%"
+              mode: slider
+        spring_wd_close_mode:
+          name: "Mo–Fr · Auslöser"
+          default: sun
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Uhrzeit
+                  value: time
+                - label: Sonnenuntergang
+                  value: sun
+                - label: Nicht schließen
+                  value: "none"
+        spring_wd_close_time:
+          name: "Mo–Fr · Uhrzeit"
+          default: "20:00:00"
+          selector:
+            time: {}
+        spring_wd_close_offset:
+          name: "Mo–Fr · Versatz zum Sonnenuntergang"
+          default:
+            minutes: 0
+          selector:
+            duration:
+              allow_negative: true
+        spring_wd_close_early:
+          name: "Mo–Fr · frühestens"
+          default: "00:00:00"
+          selector:
+            time: {}
+        spring_wd_close_late:
+          name: "Mo–Fr · spätestens"
+          default: "23:59:00"
+          selector:
+            time: {}
+        spring_we_close_mode:
+          name: "Sa/So · Auslöser"
+          default: sun
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Uhrzeit
+                  value: time
+                - label: Sonnenuntergang
+                  value: sun
+                - label: Nicht schließen
+                  value: "none"
+        spring_we_close_time:
+          name: "Sa/So · Uhrzeit"
+          default: "20:00:00"
+          selector:
+            time: {}
+        spring_we_close_offset:
+          name: "Sa/So · Versatz zum Sonnenuntergang"
+          default:
+            minutes: 0
+          selector:
+            duration:
+              allow_negative: true
+        spring_we_close_early:
+          name: "Sa/So · frühestens"
+          default: "00:00:00"
+          selector:
+            time: {}
+        spring_we_close_late:
+          name: "Sa/So · spätestens"
+          default: "23:59:00"
+          selector:
+            time: {}
+    summer_open:
+      name: Sommer · Öffnen
+      icon: mdi:white-balance-sunny
+      description: >-
+        Höhe: 100 % = ganz offen. „Uhrzeit“ gilt nur beim Auslöser Uhrzeit.
+        Versatz (negativ = vorher), frühestens und spätestens gelten nur beim Auslöser Sonnenaufgang.
+        00:00 bei frühestens und 23:59 bei spätestens bedeuten: keine Grenze.
+      collapsed: true
+      input:
+        summer_position_open:
+          name: "Höhe"
+          default: 100
+          selector:
+            number:
+              min: 0
+              max: 100
+              unit_of_measurement: "%"
+              mode: slider
+        summer_wd_open_mode:
+          name: "Mo–Fr · Auslöser"
+          default: time
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Uhrzeit
+                  value: time
+                - label: Sonnenaufgang
+                  value: sun
+                - label: Nicht öffnen
+                  value: "none"
+        summer_wd_open_time:
+          name: "Mo–Fr · Uhrzeit"
+          default: "06:30:00"
+          selector:
+            time: {}
+        summer_wd_open_offset:
+          name: "Mo–Fr · Versatz zum Sonnenaufgang"
+          default:
+            minutes: 0
+          selector:
+            duration:
+              allow_negative: true
+        summer_wd_open_early:
+          name: "Mo–Fr · frühestens"
+          default: "00:00:00"
+          selector:
+            time: {}
+        summer_wd_open_late:
+          name: "Mo–Fr · spätestens"
+          default: "23:59:00"
+          selector:
+            time: {}
+        summer_we_open_mode:
+          name: "Sa/So · Auslöser"
+          default: time
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Uhrzeit
+                  value: time
+                - label: Sonnenaufgang
+                  value: sun
+                - label: Nicht öffnen
+                  value: "none"
+        summer_we_open_time:
+          name: "Sa/So · Uhrzeit"
+          default: "08:30:00"
+          selector:
+            time: {}
+        summer_we_open_offset:
+          name: "Sa/So · Versatz zum Sonnenaufgang"
+          default:
+            minutes: 0
+          selector:
+            duration:
+              allow_negative: true
+        summer_we_open_early:
+          name: "Sa/So · frühestens"
+          default: "00:00:00"
+          selector:
+            time: {}
+        summer_we_open_late:
+          name: "Sa/So · spätestens"
+          default: "23:59:00"
+          selector:
+            time: {}
+    summer_close:
+      name: Sommer · Schließen
+      icon: mdi:white-balance-sunny
+      description: >-
+        Höhe: 0 % = ganz zu. „Uhrzeit“ gilt nur beim Auslöser Uhrzeit.
+        Versatz (negativ = vorher), frühestens und spätestens gelten nur beim Auslöser Sonnenuntergang.
+        00:00 bei frühestens und 23:59 bei spätestens bedeuten: keine Grenze.
+      collapsed: true
+      input:
+        summer_position_close:
+          name: "Höhe"
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 100
+              unit_of_measurement: "%"
+              mode: slider
+        summer_wd_close_mode:
+          name: "Mo–Fr · Auslöser"
+          default: sun
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Uhrzeit
+                  value: time
+                - label: Sonnenuntergang
+                  value: sun
+                - label: Nicht schließen
+                  value: "none"
+        summer_wd_close_time:
+          name: "Mo–Fr · Uhrzeit"
+          default: "21:30:00"
+          selector:
+            time: {}
+        summer_wd_close_offset:
+          name: "Mo–Fr · Versatz zum Sonnenuntergang"
+          default:
+            minutes: 0
+          selector:
+            duration:
+              allow_negative: true
+        summer_wd_close_early:
+          name: "Mo–Fr · frühestens"
+          default: "00:00:00"
+          selector:
+            time: {}
+        summer_wd_close_late:
+          name: "Mo–Fr · spätestens"
+          default: "23:59:00"
+          selector:
+            time: {}
+        summer_we_close_mode:
+          name: "Sa/So · Auslöser"
+          default: sun
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Uhrzeit
+                  value: time
+                - label: Sonnenuntergang
+                  value: sun
+                - label: Nicht schließen
+                  value: "none"
+        summer_we_close_time:
+          name: "Sa/So · Uhrzeit"
+          default: "21:30:00"
+          selector:
+            time: {}
+        summer_we_close_offset:
+          name: "Sa/So · Versatz zum Sonnenuntergang"
+          default:
+            minutes: 0
+          selector:
+            duration:
+              allow_negative: true
+        summer_we_close_early:
+          name: "Sa/So · frühestens"
+          default: "00:00:00"
+          selector:
+            time: {}
+        summer_we_close_late:
+          name: "Sa/So · spätestens"
+          default: "23:59:00"
+          selector:
+            time: {}
+    autumn_open:
+      name: Herbst · Öffnen
+      icon: mdi:leaf
+      description: >-
+        Höhe: 100 % = ganz offen. „Uhrzeit“ gilt nur beim Auslöser Uhrzeit.
+        Versatz (negativ = vorher), frühestens und spätestens gelten nur beim Auslöser Sonnenaufgang.
+        00:00 bei frühestens und 23:59 bei spätestens bedeuten: keine Grenze.
+      collapsed: true
+      input:
+        autumn_position_open:
+          name: "Höhe"
+          default: 100
+          selector:
+            number:
+              min: 0
+              max: 100
+              unit_of_measurement: "%"
+              mode: slider
+        autumn_wd_open_mode:
+          name: "Mo–Fr · Auslöser"
+          default: time
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Uhrzeit
+                  value: time
+                - label: Sonnenaufgang
+                  value: sun
+                - label: Nicht öffnen
+                  value: "none"
+        autumn_wd_open_time:
+          name: "Mo–Fr · Uhrzeit"
+          default: "06:30:00"
+          selector:
+            time: {}
+        autumn_wd_open_offset:
+          name: "Mo–Fr · Versatz zum Sonnenaufgang"
+          default:
+            minutes: 0
+          selector:
+            duration:
+              allow_negative: true
+        autumn_wd_open_early:
+          name: "Mo–Fr · frühestens"
+          default: "00:00:00"
+          selector:
+            time: {}
+        autumn_wd_open_late:
+          name: "Mo–Fr · spätestens"
+          default: "23:59:00"
+          selector:
+            time: {}
+        autumn_we_open_mode:
+          name: "Sa/So · Auslöser"
+          default: time
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Uhrzeit
+                  value: time
+                - label: Sonnenaufgang
+                  value: sun
+                - label: Nicht öffnen
+                  value: "none"
+        autumn_we_open_time:
+          name: "Sa/So · Uhrzeit"
+          default: "08:30:00"
+          selector:
+            time: {}
+        autumn_we_open_offset:
+          name: "Sa/So · Versatz zum Sonnenaufgang"
+          default:
+            minutes: 0
+          selector:
+            duration:
+              allow_negative: true
+        autumn_we_open_early:
+          name: "Sa/So · frühestens"
+          default: "00:00:00"
+          selector:
+            time: {}
+        autumn_we_open_late:
+          name: "Sa/So · spätestens"
+          default: "23:59:00"
+          selector:
+            time: {}
+    autumn_close:
+      name: Herbst · Schließen
+      icon: mdi:leaf
+      description: >-
+        Höhe: 0 % = ganz zu. „Uhrzeit“ gilt nur beim Auslöser Uhrzeit.
+        Versatz (negativ = vorher), frühestens und spätestens gelten nur beim Auslöser Sonnenuntergang.
+        00:00 bei frühestens und 23:59 bei spätestens bedeuten: keine Grenze.
+      collapsed: true
+      input:
+        autumn_position_close:
+          name: "Höhe"
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 100
+              unit_of_measurement: "%"
+              mode: slider
+        autumn_wd_close_mode:
+          name: "Mo–Fr · Auslöser"
+          default: sun
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Uhrzeit
+                  value: time
+                - label: Sonnenuntergang
+                  value: sun
+                - label: Nicht schließen
+                  value: "none"
+        autumn_wd_close_time:
+          name: "Mo–Fr · Uhrzeit"
+          default: "19:00:00"
+          selector:
+            time: {}
+        autumn_wd_close_offset:
+          name: "Mo–Fr · Versatz zum Sonnenuntergang"
+          default:
+            minutes: 0
+          selector:
+            duration:
+              allow_negative: true
+        autumn_wd_close_early:
+          name: "Mo–Fr · frühestens"
+          default: "00:00:00"
+          selector:
+            time: {}
+        autumn_wd_close_late:
+          name: "Mo–Fr · spätestens"
+          default: "23:59:00"
+          selector:
+            time: {}
+        autumn_we_close_mode:
+          name: "Sa/So · Auslöser"
+          default: sun
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Uhrzeit
+                  value: time
+                - label: Sonnenuntergang
+                  value: sun
+                - label: Nicht schließen
+                  value: "none"
+        autumn_we_close_time:
+          name: "Sa/So · Uhrzeit"
+          default: "19:00:00"
+          selector:
+            time: {}
+        autumn_we_close_offset:
+          name: "Sa/So · Versatz zum Sonnenuntergang"
+          default:
+            minutes: 0
+          selector:
+            duration:
+              allow_negative: true
+        autumn_we_close_early:
+          name: "Sa/So · frühestens"
+          default: "00:00:00"
+          selector:
+            time: {}
+        autumn_we_close_late:
+          name: "Sa/So · spätestens"
+          default: "23:59:00"
+          selector:
+            time: {}
+    winter_open:
+      name: Winter · Öffnen
+      icon: mdi:snowflake
+      description: >-
+        Höhe: 100 % = ganz offen. „Uhrzeit“ gilt nur beim Auslöser Uhrzeit.
+        Versatz (negativ = vorher), frühestens und spätestens gelten nur beim Auslöser Sonnenaufgang.
+        00:00 bei frühestens und 23:59 bei spätestens bedeuten: keine Grenze.
+      collapsed: true
+      input:
+        winter_position_open:
+          name: "Höhe"
+          default: 100
+          selector:
+            number:
+              min: 0
+              max: 100
+              unit_of_measurement: "%"
+              mode: slider
+        winter_wd_open_mode:
+          name: "Mo–Fr · Auslöser"
+          default: time
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Uhrzeit
+                  value: time
+                - label: Sonnenaufgang
+                  value: sun
+                - label: Nicht öffnen
+                  value: "none"
+        winter_wd_open_time:
+          name: "Mo–Fr · Uhrzeit"
+          default: "07:00:00"
+          selector:
+            time: {}
+        winter_wd_open_offset:
+          name: "Mo–Fr · Versatz zum Sonnenaufgang"
+          default:
+            minutes: 0
+          selector:
+            duration:
+              allow_negative: true
+        winter_wd_open_early:
+          name: "Mo–Fr · frühestens"
+          default: "00:00:00"
+          selector:
+            time: {}
+        winter_wd_open_late:
+          name: "Mo–Fr · spätestens"
+          default: "23:59:00"
+          selector:
+            time: {}
+        winter_we_open_mode:
+          name: "Sa/So · Auslöser"
+          default: time
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Uhrzeit
+                  value: time
+                - label: Sonnenaufgang
+                  value: sun
+                - label: Nicht öffnen
+                  value: "none"
+        winter_we_open_time:
+          name: "Sa/So · Uhrzeit"
+          default: "08:30:00"
+          selector:
+            time: {}
+        winter_we_open_offset:
+          name: "Sa/So · Versatz zum Sonnenaufgang"
+          default:
+            minutes: 0
+          selector:
+            duration:
+              allow_negative: true
+        winter_we_open_early:
+          name: "Sa/So · frühestens"
+          default: "00:00:00"
+          selector:
+            time: {}
+        winter_we_open_late:
+          name: "Sa/So · spätestens"
+          default: "23:59:00"
+          selector:
+            time: {}
+    winter_close:
+      name: Winter · Schließen
+      icon: mdi:snowflake
+      description: >-
+        Höhe: 0 % = ganz zu. „Uhrzeit“ gilt nur beim Auslöser Uhrzeit.
+        Versatz (negativ = vorher), frühestens und spätestens gelten nur beim Auslöser Sonnenuntergang.
+        00:00 bei frühestens und 23:59 bei spätestens bedeuten: keine Grenze.
+      collapsed: true
+      input:
+        winter_position_close:
+          name: "Höhe"
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 100
+              unit_of_measurement: "%"
+              mode: slider
+        winter_wd_close_mode:
+          name: "Mo–Fr · Auslöser"
+          default: sun
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Uhrzeit
+                  value: time
+                - label: Sonnenuntergang
+                  value: sun
+                - label: Nicht schließen
+                  value: "none"
+        winter_wd_close_time:
+          name: "Mo–Fr · Uhrzeit"
+          default: "17:00:00"
+          selector:
+            time: {}
+        winter_wd_close_offset:
+          name: "Mo–Fr · Versatz zum Sonnenuntergang"
+          default:
+            minutes: 0
+          selector:
+            duration:
+              allow_negative: true
+        winter_wd_close_early:
+          name: "Mo–Fr · frühestens"
+          default: "00:00:00"
+          selector:
+            time: {}
+        winter_wd_close_late:
+          name: "Mo–Fr · spätestens"
+          default: "23:59:00"
+          selector:
+            time: {}
+        winter_we_close_mode:
+          name: "Sa/So · Auslöser"
+          default: sun
+          selector:
+            select:
+              mode: dropdown
+              options:
+                - label: Uhrzeit
+                  value: time
+                - label: Sonnenuntergang
+                  value: sun
+                - label: Nicht schließen
+                  value: "none"
+        winter_we_close_time:
+          name: "Sa/So · Uhrzeit"
+          default: "17:00:00"
+          selector:
+            time: {}
+        winter_we_close_offset:
+          name: "Sa/So · Versatz zum Sonnenuntergang"
+          default:
+            minutes: 0
+          selector:
+            duration:
+              allow_negative: true
+        winter_we_close_early:
+          name: "Sa/So · frühestens"
+          default: "00:00:00"
+          selector:
+            time: {}
+        winter_we_close_late:
+          name: "Sa/So · spätestens"
+          default: "23:59:00"
+          selector:
+            time: {}
+
+    # ----- Anwesenheit -----
     presence:
       name: Anwesenheit
       icon: mdi:home-account
+      description: >-
+        Was beim Weggehen und Heimkommen passiert. Solange niemand zuhause ist, öffnet nichts automatisch.
       collapsed: true
       input:
         house_mode:
@@ -132,6 +849,8 @@ blueprint:
     extras:
       name: Nachricht & eigene Aktionen
       icon: mdi:bell
+      description: >-
+        Beim Weggehen und Heimkommen.
       collapsed: true
       input:
         notify_persons:
@@ -155,40 +874,13 @@ blueprint:
           default: []
           selector:
             action: {}
-    door_protection:
-      name: Aussperrschutz
-      icon: mdi:door-open
-      collapsed: true
-      input:
-        doors:
-          name: Türen
-          description: >-
-            Je Eintrag ein Rollladen und sein Türkontakt. Solange der Kontakt offen
-            (oder nicht erreichbar) ist, fährt dieser Rollladen nicht nach unten.
-          default: []
-          selector:
-            object:
-              multiple: true
-              label_field: cover
-              description_field: contact
-              fields:
-                cover:
-                  label: Rollladen
-                  required: true
-                  selector:
-                    entity:
-                      filter:
-                        - domain: cover
-                contact:
-                  label: Türkontakt
-                  required: true
-                  selector:
-                    entity:
-                      filter:
-                        - domain: [binary_sensor, input_boolean]
+
+    # ----- Hitzeschutz -----
     heat:
       name: Hitzeschutz
       icon: mdi:sun-thermometer
+      description: >-
+        Gilt für alle Seiten. Die Seiten werden in den nächsten vier Abschnitten einzeln eingeschaltet.
       collapsed: true
       input:
         heat_sensor:
@@ -224,18 +916,18 @@ blueprint:
               unit_of_measurement: "°C"
               mode: slider
     heat_north:
-      name: Hitzeschutz Nord
+      name: Hitzeschutz · Nord
       icon: mdi:compass-outline
       collapsed: true
       input:
         heat_north_enabled:
-          name: Hitzeschutz Nord aktiv
+          name: "Aktiv"
           description: Die Sonne trifft eine Nordseite nur im Sommer früh morgens und abends.
           default: false
           selector:
             boolean: {}
         heat_north_covers:
-          name: Rollläden Nord
+          name: "Rollläden"
           description: Einzelne Rollläden, Labels, Bereiche oder Etagen.
           default: {}
           selector:
@@ -263,18 +955,18 @@ blueprint:
               unit_of_measurement: "°"
               mode: slider
     heat_east:
-      name: Hitzeschutz Ost
+      name: Hitzeschutz · Ost
       icon: mdi:weather-sunset-up
       collapsed: true
       input:
         heat_east_enabled:
-          name: Hitzeschutz Ost aktiv
+          name: "Aktiv"
           description: Vormittagssonne.
           default: false
           selector:
             boolean: {}
         heat_east_covers:
-          name: Rollläden Ost
+          name: "Rollläden"
           description: Einzelne Rollläden, Labels, Bereiche oder Etagen.
           default: {}
           selector:
@@ -302,18 +994,18 @@ blueprint:
               unit_of_measurement: "°"
               mode: slider
     heat_south:
-      name: Hitzeschutz Süd
+      name: Hitzeschutz · Süd
       icon: mdi:weather-sunny
       collapsed: true
       input:
         heat_south_enabled:
-          name: Hitzeschutz Süd aktiv
+          name: "Aktiv"
           description: Mittagssonne.
           default: false
           selector:
             boolean: {}
         heat_south_covers:
-          name: Rollläden Süd
+          name: "Rollläden"
           description: Einzelne Rollläden, Labels, Bereiche oder Etagen.
           default: {}
           selector:
@@ -341,18 +1033,18 @@ blueprint:
               unit_of_measurement: "°"
               mode: slider
     heat_west:
-      name: Hitzeschutz West
+      name: Hitzeschutz · West
       icon: mdi:weather-sunset-down
       collapsed: true
       input:
         heat_west_enabled:
-          name: Hitzeschutz West aktiv
+          name: "Aktiv"
           description: Nachmittags- und Abendsonne.
           default: false
           selector:
             boolean: {}
         heat_west_covers:
-          name: Rollläden West
+          name: "Rollläden"
           description: Einzelne Rollläden, Labels, Bereiche oder Etagen.
           default: {}
           selector:
@@ -379,730 +1071,39 @@ blueprint:
               max: 60
               unit_of_measurement: "°"
               mode: slider
-    spring:
-      name: Frühling
-      icon: mdi:flower
+
+    # ----- Aussperrschutz -----
+    door_protection:
+      name: Aussperrschutz
+      icon: mdi:door-open
       collapsed: true
       input:
-        spring_position_open:
-          name: Höhe beim Öffnen
-          description: 100 % = ganz offen. Gilt für alle gewählten Rollläden.
-          default: 100
-          selector:
-            number:
-              min: 0
-              max: 100
-              unit_of_measurement: "%"
-              mode: slider
-        spring_position_close:
-          name: Höhe beim Schließen
-          description: 0 % = ganz zu. Gilt für alle gewählten Rollläden.
-          default: 0
-          selector:
-            number:
-              min: 0
-              max: 100
-              unit_of_measurement: "%"
-              mode: slider
-        spring_wd_open_mode:
-          name: "Öffnen Mo–Fr: Auslöser"
-          default: time
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenaufgang
-                  value: sun
-                - label: Nicht öffnen
-                  value: "none"
-        spring_wd_open_time:
-          name: "Öffnen Mo–Fr: Uhrzeit"
-          description: Gilt nur beim Auslöser Uhrzeit.
-          default: "06:30:00"
-          selector:
-            time: {}
-        spring_wd_open_offset:
-          name: "Öffnen Mo–Fr: Versatz zum Sonnenaufgang"
-          description: Gilt nur beim Auslöser Sonnenaufgang. Negativ = vorher.
-          default:
-            minutes: 0
-          selector:
-            duration:
-              allow_negative: true
-        spring_wd_open_early:
-          name: "Öffnen Mo–Fr: frühestens"
-          description: Gilt beim Auslöser Sonnenaufgang. 00:00 = keine Grenze.
-          default: "00:00:00"
-          selector:
-            time: {}
-        spring_wd_open_late:
-          name: "Öffnen Mo–Fr: spätestens"
-          description: Gilt beim Auslöser Sonnenaufgang. 23:59 = keine Grenze.
-          default: "23:59:00"
-          selector:
-            time: {}
-        spring_we_open_mode:
-          name: "Öffnen Sa/So: Auslöser"
-          default: time
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenaufgang
-                  value: sun
-                - label: Nicht öffnen
-                  value: "none"
-        spring_we_open_time:
-          name: "Öffnen Sa/So: Uhrzeit"
-          description: Gilt nur beim Auslöser Uhrzeit.
-          default: "08:30:00"
-          selector:
-            time: {}
-        spring_we_open_offset:
-          name: "Öffnen Sa/So: Versatz zum Sonnenaufgang"
-          description: Gilt nur beim Auslöser Sonnenaufgang. Negativ = vorher.
-          default:
-            minutes: 0
-          selector:
-            duration:
-              allow_negative: true
-        spring_we_open_early:
-          name: "Öffnen Sa/So: frühestens"
-          description: Gilt beim Auslöser Sonnenaufgang. 00:00 = keine Grenze.
-          default: "00:00:00"
-          selector:
-            time: {}
-        spring_we_open_late:
-          name: "Öffnen Sa/So: spätestens"
-          description: Gilt beim Auslöser Sonnenaufgang. 23:59 = keine Grenze.
-          default: "23:59:00"
-          selector:
-            time: {}
-        spring_wd_close_mode:
-          name: "Schließen Mo–Fr: Auslöser"
-          default: sun
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenuntergang
-                  value: sun
-                - label: Nicht schließen
-                  value: "none"
-        spring_wd_close_time:
-          name: "Schließen Mo–Fr: Uhrzeit"
-          description: Gilt nur beim Auslöser Uhrzeit.
-          default: "20:00:00"
-          selector:
-            time: {}
-        spring_wd_close_offset:
-          name: "Schließen Mo–Fr: Versatz zum Sonnenuntergang"
-          description: Gilt nur beim Auslöser Sonnenuntergang. Negativ = vorher.
-          default:
-            minutes: 0
-          selector:
-            duration:
-              allow_negative: true
-        spring_wd_close_early:
-          name: "Schließen Mo–Fr: frühestens"
-          description: Gilt beim Auslöser Sonnenuntergang. 00:00 = keine Grenze.
-          default: "00:00:00"
-          selector:
-            time: {}
-        spring_wd_close_late:
-          name: "Schließen Mo–Fr: spätestens"
-          description: Gilt beim Auslöser Sonnenuntergang. 23:59 = keine Grenze.
-          default: "23:59:00"
-          selector:
-            time: {}
-        spring_we_close_mode:
-          name: "Schließen Sa/So: Auslöser"
-          default: sun
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenuntergang
-                  value: sun
-                - label: Nicht schließen
-                  value: "none"
-        spring_we_close_time:
-          name: "Schließen Sa/So: Uhrzeit"
-          description: Gilt nur beim Auslöser Uhrzeit.
-          default: "20:00:00"
-          selector:
-            time: {}
-        spring_we_close_offset:
-          name: "Schließen Sa/So: Versatz zum Sonnenuntergang"
-          description: Gilt nur beim Auslöser Sonnenuntergang. Negativ = vorher.
-          default:
-            minutes: 0
-          selector:
-            duration:
-              allow_negative: true
-        spring_we_close_early:
-          name: "Schließen Sa/So: frühestens"
-          description: Gilt beim Auslöser Sonnenuntergang. 00:00 = keine Grenze.
-          default: "00:00:00"
-          selector:
-            time: {}
-        spring_we_close_late:
-          name: "Schließen Sa/So: spätestens"
-          description: Gilt beim Auslöser Sonnenuntergang. 23:59 = keine Grenze.
-          default: "23:59:00"
-          selector:
-            time: {}
-    summer:
-      name: Sommer
-      icon: mdi:white-balance-sunny
-      collapsed: true
-      input:
-        summer_position_open:
-          name: Höhe beim Öffnen
-          description: 100 % = ganz offen. Gilt für alle gewählten Rollläden.
-          default: 100
-          selector:
-            number:
-              min: 0
-              max: 100
-              unit_of_measurement: "%"
-              mode: slider
-        summer_position_close:
-          name: Höhe beim Schließen
-          description: 0 % = ganz zu. Gilt für alle gewählten Rollläden.
-          default: 0
-          selector:
-            number:
-              min: 0
-              max: 100
-              unit_of_measurement: "%"
-              mode: slider
-        summer_wd_open_mode:
-          name: "Öffnen Mo–Fr: Auslöser"
-          default: time
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenaufgang
-                  value: sun
-                - label: Nicht öffnen
-                  value: "none"
-        summer_wd_open_time:
-          name: "Öffnen Mo–Fr: Uhrzeit"
-          description: Gilt nur beim Auslöser Uhrzeit.
-          default: "06:30:00"
-          selector:
-            time: {}
-        summer_wd_open_offset:
-          name: "Öffnen Mo–Fr: Versatz zum Sonnenaufgang"
-          description: Gilt nur beim Auslöser Sonnenaufgang. Negativ = vorher.
-          default:
-            minutes: 0
-          selector:
-            duration:
-              allow_negative: true
-        summer_wd_open_early:
-          name: "Öffnen Mo–Fr: frühestens"
-          description: Gilt beim Auslöser Sonnenaufgang. 00:00 = keine Grenze.
-          default: "00:00:00"
-          selector:
-            time: {}
-        summer_wd_open_late:
-          name: "Öffnen Mo–Fr: spätestens"
-          description: Gilt beim Auslöser Sonnenaufgang. 23:59 = keine Grenze.
-          default: "23:59:00"
-          selector:
-            time: {}
-        summer_we_open_mode:
-          name: "Öffnen Sa/So: Auslöser"
-          default: time
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenaufgang
-                  value: sun
-                - label: Nicht öffnen
-                  value: "none"
-        summer_we_open_time:
-          name: "Öffnen Sa/So: Uhrzeit"
-          description: Gilt nur beim Auslöser Uhrzeit.
-          default: "08:30:00"
-          selector:
-            time: {}
-        summer_we_open_offset:
-          name: "Öffnen Sa/So: Versatz zum Sonnenaufgang"
-          description: Gilt nur beim Auslöser Sonnenaufgang. Negativ = vorher.
-          default:
-            minutes: 0
-          selector:
-            duration:
-              allow_negative: true
-        summer_we_open_early:
-          name: "Öffnen Sa/So: frühestens"
-          description: Gilt beim Auslöser Sonnenaufgang. 00:00 = keine Grenze.
-          default: "00:00:00"
-          selector:
-            time: {}
-        summer_we_open_late:
-          name: "Öffnen Sa/So: spätestens"
-          description: Gilt beim Auslöser Sonnenaufgang. 23:59 = keine Grenze.
-          default: "23:59:00"
-          selector:
-            time: {}
-        summer_wd_close_mode:
-          name: "Schließen Mo–Fr: Auslöser"
-          default: sun
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenuntergang
-                  value: sun
-                - label: Nicht schließen
-                  value: "none"
-        summer_wd_close_time:
-          name: "Schließen Mo–Fr: Uhrzeit"
-          description: Gilt nur beim Auslöser Uhrzeit.
-          default: "21:30:00"
-          selector:
-            time: {}
-        summer_wd_close_offset:
-          name: "Schließen Mo–Fr: Versatz zum Sonnenuntergang"
-          description: Gilt nur beim Auslöser Sonnenuntergang. Negativ = vorher.
-          default:
-            minutes: 0
-          selector:
-            duration:
-              allow_negative: true
-        summer_wd_close_early:
-          name: "Schließen Mo–Fr: frühestens"
-          description: Gilt beim Auslöser Sonnenuntergang. 00:00 = keine Grenze.
-          default: "00:00:00"
-          selector:
-            time: {}
-        summer_wd_close_late:
-          name: "Schließen Mo–Fr: spätestens"
-          description: Gilt beim Auslöser Sonnenuntergang. 23:59 = keine Grenze.
-          default: "23:59:00"
-          selector:
-            time: {}
-        summer_we_close_mode:
-          name: "Schließen Sa/So: Auslöser"
-          default: sun
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenuntergang
-                  value: sun
-                - label: Nicht schließen
-                  value: "none"
-        summer_we_close_time:
-          name: "Schließen Sa/So: Uhrzeit"
-          description: Gilt nur beim Auslöser Uhrzeit.
-          default: "21:30:00"
-          selector:
-            time: {}
-        summer_we_close_offset:
-          name: "Schließen Sa/So: Versatz zum Sonnenuntergang"
-          description: Gilt nur beim Auslöser Sonnenuntergang. Negativ = vorher.
-          default:
-            minutes: 0
-          selector:
-            duration:
-              allow_negative: true
-        summer_we_close_early:
-          name: "Schließen Sa/So: frühestens"
-          description: Gilt beim Auslöser Sonnenuntergang. 00:00 = keine Grenze.
-          default: "00:00:00"
-          selector:
-            time: {}
-        summer_we_close_late:
-          name: "Schließen Sa/So: spätestens"
-          description: Gilt beim Auslöser Sonnenuntergang. 23:59 = keine Grenze.
-          default: "23:59:00"
-          selector:
-            time: {}
-    autumn:
-      name: Herbst
-      icon: mdi:leaf
-      collapsed: true
-      input:
-        autumn_position_open:
-          name: Höhe beim Öffnen
-          description: 100 % = ganz offen. Gilt für alle gewählten Rollläden.
-          default: 100
-          selector:
-            number:
-              min: 0
-              max: 100
-              unit_of_measurement: "%"
-              mode: slider
-        autumn_position_close:
-          name: Höhe beim Schließen
-          description: 0 % = ganz zu. Gilt für alle gewählten Rollläden.
-          default: 0
-          selector:
-            number:
-              min: 0
-              max: 100
-              unit_of_measurement: "%"
-              mode: slider
-        autumn_wd_open_mode:
-          name: "Öffnen Mo–Fr: Auslöser"
-          default: time
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenaufgang
-                  value: sun
-                - label: Nicht öffnen
-                  value: "none"
-        autumn_wd_open_time:
-          name: "Öffnen Mo–Fr: Uhrzeit"
-          description: Gilt nur beim Auslöser Uhrzeit.
-          default: "06:30:00"
-          selector:
-            time: {}
-        autumn_wd_open_offset:
-          name: "Öffnen Mo–Fr: Versatz zum Sonnenaufgang"
-          description: Gilt nur beim Auslöser Sonnenaufgang. Negativ = vorher.
-          default:
-            minutes: 0
-          selector:
-            duration:
-              allow_negative: true
-        autumn_wd_open_early:
-          name: "Öffnen Mo–Fr: frühestens"
-          description: Gilt beim Auslöser Sonnenaufgang. 00:00 = keine Grenze.
-          default: "00:00:00"
-          selector:
-            time: {}
-        autumn_wd_open_late:
-          name: "Öffnen Mo–Fr: spätestens"
-          description: Gilt beim Auslöser Sonnenaufgang. 23:59 = keine Grenze.
-          default: "23:59:00"
-          selector:
-            time: {}
-        autumn_we_open_mode:
-          name: "Öffnen Sa/So: Auslöser"
-          default: time
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenaufgang
-                  value: sun
-                - label: Nicht öffnen
-                  value: "none"
-        autumn_we_open_time:
-          name: "Öffnen Sa/So: Uhrzeit"
-          description: Gilt nur beim Auslöser Uhrzeit.
-          default: "08:30:00"
-          selector:
-            time: {}
-        autumn_we_open_offset:
-          name: "Öffnen Sa/So: Versatz zum Sonnenaufgang"
-          description: Gilt nur beim Auslöser Sonnenaufgang. Negativ = vorher.
-          default:
-            minutes: 0
-          selector:
-            duration:
-              allow_negative: true
-        autumn_we_open_early:
-          name: "Öffnen Sa/So: frühestens"
-          description: Gilt beim Auslöser Sonnenaufgang. 00:00 = keine Grenze.
-          default: "00:00:00"
-          selector:
-            time: {}
-        autumn_we_open_late:
-          name: "Öffnen Sa/So: spätestens"
-          description: Gilt beim Auslöser Sonnenaufgang. 23:59 = keine Grenze.
-          default: "23:59:00"
-          selector:
-            time: {}
-        autumn_wd_close_mode:
-          name: "Schließen Mo–Fr: Auslöser"
-          default: sun
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenuntergang
-                  value: sun
-                - label: Nicht schließen
-                  value: "none"
-        autumn_wd_close_time:
-          name: "Schließen Mo–Fr: Uhrzeit"
-          description: Gilt nur beim Auslöser Uhrzeit.
-          default: "19:00:00"
-          selector:
-            time: {}
-        autumn_wd_close_offset:
-          name: "Schließen Mo–Fr: Versatz zum Sonnenuntergang"
-          description: Gilt nur beim Auslöser Sonnenuntergang. Negativ = vorher.
-          default:
-            minutes: 0
-          selector:
-            duration:
-              allow_negative: true
-        autumn_wd_close_early:
-          name: "Schließen Mo–Fr: frühestens"
-          description: Gilt beim Auslöser Sonnenuntergang. 00:00 = keine Grenze.
-          default: "00:00:00"
-          selector:
-            time: {}
-        autumn_wd_close_late:
-          name: "Schließen Mo–Fr: spätestens"
-          description: Gilt beim Auslöser Sonnenuntergang. 23:59 = keine Grenze.
-          default: "23:59:00"
-          selector:
-            time: {}
-        autumn_we_close_mode:
-          name: "Schließen Sa/So: Auslöser"
-          default: sun
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenuntergang
-                  value: sun
-                - label: Nicht schließen
-                  value: "none"
-        autumn_we_close_time:
-          name: "Schließen Sa/So: Uhrzeit"
-          description: Gilt nur beim Auslöser Uhrzeit.
-          default: "19:00:00"
-          selector:
-            time: {}
-        autumn_we_close_offset:
-          name: "Schließen Sa/So: Versatz zum Sonnenuntergang"
-          description: Gilt nur beim Auslöser Sonnenuntergang. Negativ = vorher.
-          default:
-            minutes: 0
-          selector:
-            duration:
-              allow_negative: true
-        autumn_we_close_early:
-          name: "Schließen Sa/So: frühestens"
-          description: Gilt beim Auslöser Sonnenuntergang. 00:00 = keine Grenze.
-          default: "00:00:00"
-          selector:
-            time: {}
-        autumn_we_close_late:
-          name: "Schließen Sa/So: spätestens"
-          description: Gilt beim Auslöser Sonnenuntergang. 23:59 = keine Grenze.
-          default: "23:59:00"
-          selector:
-            time: {}
-    winter:
-      name: Winter
-      icon: mdi:snowflake
-      collapsed: true
-      input:
-        winter_position_open:
-          name: Höhe beim Öffnen
-          description: 100 % = ganz offen. Gilt für alle gewählten Rollläden.
-          default: 100
-          selector:
-            number:
-              min: 0
-              max: 100
-              unit_of_measurement: "%"
-              mode: slider
-        winter_position_close:
-          name: Höhe beim Schließen
-          description: 0 % = ganz zu. Gilt für alle gewählten Rollläden.
-          default: 0
-          selector:
-            number:
-              min: 0
-              max: 100
-              unit_of_measurement: "%"
-              mode: slider
-        winter_wd_open_mode:
-          name: "Öffnen Mo–Fr: Auslöser"
-          default: time
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenaufgang
-                  value: sun
-                - label: Nicht öffnen
-                  value: "none"
-        winter_wd_open_time:
-          name: "Öffnen Mo–Fr: Uhrzeit"
-          description: Gilt nur beim Auslöser Uhrzeit.
-          default: "07:00:00"
-          selector:
-            time: {}
-        winter_wd_open_offset:
-          name: "Öffnen Mo–Fr: Versatz zum Sonnenaufgang"
-          description: Gilt nur beim Auslöser Sonnenaufgang. Negativ = vorher.
-          default:
-            minutes: 0
-          selector:
-            duration:
-              allow_negative: true
-        winter_wd_open_early:
-          name: "Öffnen Mo–Fr: frühestens"
-          description: Gilt beim Auslöser Sonnenaufgang. 00:00 = keine Grenze.
-          default: "00:00:00"
-          selector:
-            time: {}
-        winter_wd_open_late:
-          name: "Öffnen Mo–Fr: spätestens"
-          description: Gilt beim Auslöser Sonnenaufgang. 23:59 = keine Grenze.
-          default: "23:59:00"
-          selector:
-            time: {}
-        winter_we_open_mode:
-          name: "Öffnen Sa/So: Auslöser"
-          default: time
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenaufgang
-                  value: sun
-                - label: Nicht öffnen
-                  value: "none"
-        winter_we_open_time:
-          name: "Öffnen Sa/So: Uhrzeit"
-          description: Gilt nur beim Auslöser Uhrzeit.
-          default: "08:30:00"
-          selector:
-            time: {}
-        winter_we_open_offset:
-          name: "Öffnen Sa/So: Versatz zum Sonnenaufgang"
-          description: Gilt nur beim Auslöser Sonnenaufgang. Negativ = vorher.
-          default:
-            minutes: 0
-          selector:
-            duration:
-              allow_negative: true
-        winter_we_open_early:
-          name: "Öffnen Sa/So: frühestens"
-          description: Gilt beim Auslöser Sonnenaufgang. 00:00 = keine Grenze.
-          default: "00:00:00"
-          selector:
-            time: {}
-        winter_we_open_late:
-          name: "Öffnen Sa/So: spätestens"
-          description: Gilt beim Auslöser Sonnenaufgang. 23:59 = keine Grenze.
-          default: "23:59:00"
-          selector:
-            time: {}
-        winter_wd_close_mode:
-          name: "Schließen Mo–Fr: Auslöser"
-          default: sun
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenuntergang
-                  value: sun
-                - label: Nicht schließen
-                  value: "none"
-        winter_wd_close_time:
-          name: "Schließen Mo–Fr: Uhrzeit"
-          description: Gilt nur beim Auslöser Uhrzeit.
-          default: "17:00:00"
-          selector:
-            time: {}
-        winter_wd_close_offset:
-          name: "Schließen Mo–Fr: Versatz zum Sonnenuntergang"
-          description: Gilt nur beim Auslöser Sonnenuntergang. Negativ = vorher.
-          default:
-            minutes: 0
-          selector:
-            duration:
-              allow_negative: true
-        winter_wd_close_early:
-          name: "Schließen Mo–Fr: frühestens"
-          description: Gilt beim Auslöser Sonnenuntergang. 00:00 = keine Grenze.
-          default: "00:00:00"
-          selector:
-            time: {}
-        winter_wd_close_late:
-          name: "Schließen Mo–Fr: spätestens"
-          description: Gilt beim Auslöser Sonnenuntergang. 23:59 = keine Grenze.
-          default: "23:59:00"
-          selector:
-            time: {}
-        winter_we_close_mode:
-          name: "Schließen Sa/So: Auslöser"
-          default: sun
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenuntergang
-                  value: sun
-                - label: Nicht schließen
-                  value: "none"
-        winter_we_close_time:
-          name: "Schließen Sa/So: Uhrzeit"
-          description: Gilt nur beim Auslöser Uhrzeit.
-          default: "17:00:00"
-          selector:
-            time: {}
-        winter_we_close_offset:
-          name: "Schließen Sa/So: Versatz zum Sonnenuntergang"
-          description: Gilt nur beim Auslöser Sonnenuntergang. Negativ = vorher.
-          default:
-            minutes: 0
-          selector:
-            duration:
-              allow_negative: true
-        winter_we_close_early:
-          name: "Schließen Sa/So: frühestens"
-          description: Gilt beim Auslöser Sonnenuntergang. 00:00 = keine Grenze.
-          default: "00:00:00"
-          selector:
-            time: {}
-        winter_we_close_late:
-          name: "Schließen Sa/So: spätestens"
-          description: Gilt beim Auslöser Sonnenuntergang. 23:59 = keine Grenze.
-          default: "23:59:00"
-          selector:
-            time: {}
+        doors:
+          name: Türen
+          description: >-
+            Je Eintrag ein Rollladen und sein Türkontakt. Solange der Kontakt offen
+            (oder nicht erreichbar) ist, fährt dieser Rollladen nicht nach unten.
+          default: []
+          selector:
+            object:
+              multiple: true
+              label_field: cover
+              description_field: contact
+              fields:
+                cover:
+                  label: Rollladen
+                  required: true
+                  selector:
+                    entity:
+                      filter:
+                        - domain: cover
+                contact:
+                  label: Türkontakt
+                  required: true
+                  selector:
+                    entity:
+                      filter:
+                        - domain: [binary_sensor, input_boolean]
 
 mode: queued
 max: 10
