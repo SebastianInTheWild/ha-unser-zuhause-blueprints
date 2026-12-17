@@ -156,15 +156,16 @@ beim Start der Fahrt: Wird die Tür während der Fahrt geöffnet, stoppt der Rol
 | Feld | Standard |
 | --- | --- |
 | Hausmodus / Zustände | `select.unser_zuhause_hausmodus` / `anwesend` / `abwesend` |
-| Bei Abwesenheit schließen | leer |
-| Beim Heimkommen öffnen (tagsüber / abends) | leer |
+| Am Abend beim Heimkommen öffnen | leer |
 | Tagsüber bis | 20:00 (und zwischen Sonnenaufgang und Sonnenuntergang) |
 | Personen benachrichtigen / eigene Aktionen | leer |
 
-- Bei **abwesend** fahren die gewählten Rollläden auf die Schließhöhe der Jahreszeit, ohne Aussperrschutz.
+- Bei **abwesend** fahren die Rollläden aus den Grundeinstellungen auf die Schließhöhe der Jahreszeit, ohne
+  Aussperrschutz. Ausgenommen sind die unter „Nie automatisch schließen“.
 - Solange niemand zuhause ist, öffnet nichts automatisch (Zeitplan und Ende des Hitzeschutzes). Schließen und
   Hitzeschutz laufen weiter.
-- Beim **Heimkommen** öffnen nur die dafür gewählten Rollläden, bei Hitze nur auf die Hitzeschutz-Höhe.
+- Beim **Heimkommen** öffnen tagsüber alle außer „Nie automatisch öffnen“, abends nur die dafür gewählten, bei
+  Hitze nur auf die Hitzeschutz-Höhe.
 - Wer diesen Blueprint nutzt, braucht „Rollläden nach Hausmodus“ nicht mehr. Die alte Automation deaktivieren,
   sonst fahren beide.
 

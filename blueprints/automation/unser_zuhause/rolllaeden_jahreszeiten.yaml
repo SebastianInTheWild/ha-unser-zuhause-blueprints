@@ -41,8 +41,8 @@ blueprint:
         exclude_open:
           name: Nie automatisch öffnen
           description: >-
-            Diese Rollläden werden nie automatisch geöffnet, auch wenn sie oben über
-            einen Bereich oder eine Etage ausgewählt sind.
+            Diese Rollläden werden nie automatisch geöffnet, weder nach Zeitplan noch
+            beim Heimkommen, auch wenn sie oben über Bereich oder Etage ausgewählt sind.
           default: []
           selector:
             entity:
@@ -51,7 +51,7 @@ blueprint:
                 - domain: cover
         exclude_close:
           name: Nie automatisch schließen
-          description: Diese Rollläden werden nie automatisch geschlossen oder abgesenkt.
+          description: Diese Rollläden werden nie automatisch geschlossen oder abgesenkt, auch nicht bei „abwesend“.
           default: []
           selector:
             entity:
@@ -790,7 +790,8 @@ blueprint:
       name: Anwesenheit
       icon: mdi:home-account
       description: >-
-        Was beim Weggehen und Heimkommen passiert. Solange niemand zuhause ist, öffnet nichts automatisch.
+        Bei „abwesend“ schließen die Rollläden aus den Grundeinstellungen, beim Heimkommen öffnen sie wieder.
+        Ausnahmen stehen dort unter „Nie automatisch“. Solange niemand zuhause ist, öffnet nichts.
       collapsed: true
       input:
         house_mode:
@@ -815,26 +816,11 @@ blueprint:
           default: abwesend
           selector:
             text: {}
-        away_close_target:
-          name: Bei Abwesenheit schließen
-          description: >-
-            Einzelne Rollläden, Bereiche oder Etagen. Fahren auf die Schließhöhe
-            der Jahreszeit, auch bei offener Tür.
-          default: {}
-          selector:
-            target:
-              entity:
-                domain: cover
-        home_open_target:
-          name: Beim Heimkommen öffnen (tagsüber)
-          default: {}
-          selector:
-            target:
-              entity:
-                domain: cover
         evening_open_target:
-          name: Beim Heimkommen öffnen (abends)
-          description: Leer lassen, wenn abends nichts aufgehen soll.
+          name: Am Abend beim Heimkommen öffnen
+          description: >-
+            Nach „Tagsüber bis“ öffnen nur diese. Leer lassen, wenn abends nichts
+            aufgehen soll.
           default: {}
           selector:
             target:
@@ -1188,8 +1174,6 @@ variables:
   house_mode: !input house_mode
   away_state: !input away_state
   away: "{{ is_state(house_mode, away_state) }}"
-  away_close_target: !input away_close_target
-  home_open_target: !input home_open_target
   evening_open_target: !input evening_open_target
   open_until: !input open_until
   notify_persons: !input notify_persons
@@ -1922,8 +1906,7 @@ actions:
       # Ziel (Entitäten, Geräte, Bereiche, Etagen, Labels) in Rollläden auflösen.
       covers: >-
         {% macro as_list(v) %}{{ ([v] if v is string else v or []) | to_json }}{% endmacro %}
-        {% set t = away_close_target if trigger.id == 'away'
-             else (home_open_target if daytime else evening_open_target) if trigger.id == 'home'
+        {% set t = evening_open_target if trigger.id == 'home' and not daytime
              else cover_target %}
         {% set t = t or {} %}
         {% set labels = as_list(t.label_id | default([])) | from_json %}
@@ -1954,11 +1937,12 @@ actions:
         {% set season = states(season_entity) %}
         {% if trigger.id == 'away' %}
           {% set pos = positions.get(season ~ '_close', 0) %}
-          {% for c in covers if state_attr(c, 'current_position') | int(100) > pos %}
+          {% for c in covers | reject('in', exclude_close)
+               if state_attr(c, 'current_position') | int(100) > pos %}
             {% set ns.plan = ns.plan + [{'c': c, 'p': pos}] %}
           {% endfor %}
         {% elif trigger.id == 'home' %}
-          {% for c in covers %}
+          {% for c in covers | reject('in', exclude_open) %}
             {% set ns.plan = ns.plan + [{'c': c,
                  'p': hot.get(c, positions.get(season ~ '_open', 100))}] %}
           {% endfor %}
