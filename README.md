@@ -135,15 +135,17 @@ Je Jahreszeit:
 | Feld | Bedeutung |
 | --- | --- |
 | Höhe beim Öffnen / Schließen | Für alle Rollläden gleich (100 % = ganz offen) |
-| Auslöser (Mo–Fr und Sa/So, Öffnen und Schließen) | Uhrzeit, Sonnenaufgang bzw. Sonnenuntergang, „Nicht öffnen“ bzw. „Nicht schließen“ |
-| Uhrzeit | Gilt beim Auslöser Uhrzeit |
-| Versatz | Gilt beim Auslöser Sonnenstand, negativ = vorher |
+| Mo–Fr und Sa/So, Öffnen und Schließen | Oben wählen: Uhrzeit, Sonnenaufgang bzw. Sonnenuntergang oder „Nicht öffnen/schließen“. Es erscheint nur das passende Feld. |
+| Uhrzeit | Feste Zeit |
+| Sonnenaufgang / Sonnenuntergang | Versatz (negativ = vorher), Frühestens und Spätestens; alles kann leer bleiben |
 
 #### Frühestens / spätestens
 
-Gilt bei Zeitpunkten mit Sonnenstand und ist je Jahreszeit, Öffnen/Schließen und Mo–Fr/Sa/So einzeln einstellbar.
-Beispiel: Öffnen bei Sonnenaufgang, aber nicht vor 06:30 Uhr. `00:00` bei „frühestens“ und `23:59` bei
-„spätestens“ heißen: keine Grenze.
+Beim Sonnenstand je Jahreszeit, Öffnen/Schließen und Mo–Fr/Sa/So einzeln einstellbar. Beispiel: Öffnen bei
+Sonnenaufgang, aber nicht vor 06:30 Uhr. Leer heißt: keine Grenze.
+
+Der Blueprint berechnet die Sonnenzeit selbst (gespiegelt am Sonnenhöchststand). Sie kann etwa 2 Minuten vom
+echten Sonnenauf- oder -untergang abweichen.
 
 #### Aussperrschutz
 

@@ -84,9 +84,9 @@ blueprint:
       name: Frühling · Öffnen
       icon: mdi:flower
       description: >-
-        Höhe: 100 % = ganz offen. „Uhrzeit“ gilt nur beim Auslöser Uhrzeit.
-        Versatz (negativ = vorher), frühestens und spätestens gelten nur beim Auslöser Sonnenaufgang.
-        00:00 bei frühestens und 23:59 bei spätestens bedeuten: keine Grenze.
+        Höhe: 100 % = ganz offen. Je Tagesart Uhrzeit, Sonnenaufgang oder gar nicht.
+        Bei Sonnenaufgang sind Versatz, Frühestens und Spätestens möglich (leer = ohne).
+        Die Zeit wird berechnet und kann um wenige Minuten abweichen.
       collapsed: true
       input:
         spring_position_open:
@@ -98,83 +98,79 @@ blueprint:
               max: 100
               unit_of_measurement: "%"
               mode: slider
-        spring_wd_open_mode:
-          name: "Mo–Fr · Auslöser"
-          default: time
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenaufgang
-                  value: sun
-                - label: Nicht öffnen
-                  value: "none"
-        spring_wd_open_time:
-          name: "Mo–Fr · Uhrzeit"
-          default: "06:30:00"
-          selector:
-            time: {}
-        spring_wd_open_offset:
-          name: "Mo–Fr · Versatz zum Sonnenaufgang"
+        spring_wd_open:
+          name: Mo–Fr
           default:
-            minutes: 0
+            active_choice: Uhrzeit
+            Uhrzeit: "06:30:00"
           selector:
-            duration:
-              allow_negative: true
-        spring_wd_open_early:
-          name: "Mo–Fr · frühestens"
-          default: "00:00:00"
-          selector:
-            time: {}
-        spring_wd_open_late:
-          name: "Mo–Fr · spätestens"
-          default: "23:59:00"
-          selector:
-            time: {}
-        spring_we_open_mode:
-          name: "Sa/So · Auslöser"
-          default: time
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenaufgang
-                  value: sun
-                - label: Nicht öffnen
-                  value: "none"
-        spring_we_open_time:
-          name: "Sa/So · Uhrzeit"
-          default: "08:30:00"
-          selector:
-            time: {}
-        spring_we_open_offset:
-          name: "Sa/So · Versatz zum Sonnenaufgang"
+            choose:
+              choices:
+                Uhrzeit:
+                  selector:
+                    time: {}
+                Sonnenaufgang:
+                  selector:
+                    object:
+                      fields:
+                        offset:
+                          label: Versatz (negativ = vorher)
+                          selector:
+                            duration:
+                              allow_negative: true
+                        early:
+                          label: Frühestens
+                          selector:
+                            time: {}
+                        late:
+                          label: Spätestens
+                          selector:
+                            time: {}
+                Nicht öffnen:
+                  selector:
+                    constant:
+                      value: true
+                      label: Nicht öffnen
+        spring_we_open:
+          name: Sa/So
           default:
-            minutes: 0
+            active_choice: Uhrzeit
+            Uhrzeit: "08:30:00"
           selector:
-            duration:
-              allow_negative: true
-        spring_we_open_early:
-          name: "Sa/So · frühestens"
-          default: "00:00:00"
-          selector:
-            time: {}
-        spring_we_open_late:
-          name: "Sa/So · spätestens"
-          default: "23:59:00"
-          selector:
-            time: {}
+            choose:
+              choices:
+                Uhrzeit:
+                  selector:
+                    time: {}
+                Sonnenaufgang:
+                  selector:
+                    object:
+                      fields:
+                        offset:
+                          label: Versatz (negativ = vorher)
+                          selector:
+                            duration:
+                              allow_negative: true
+                        early:
+                          label: Frühestens
+                          selector:
+                            time: {}
+                        late:
+                          label: Spätestens
+                          selector:
+                            time: {}
+                Nicht öffnen:
+                  selector:
+                    constant:
+                      value: true
+                      label: Nicht öffnen
     spring_close:
       name: Frühling · Schließen
       icon: mdi:flower
       description: >-
-        Höhe: 0 % = ganz zu. „Uhrzeit“ gilt nur beim Auslöser Uhrzeit.
-        Versatz (negativ = vorher), frühestens und spätestens gelten nur beim Auslöser Sonnenuntergang.
-        00:00 bei frühestens und 23:59 bei spätestens bedeuten: keine Grenze.
+        Höhe: 0 % = ganz zu. Je Tagesart Uhrzeit, Sonnenuntergang oder gar nicht.
+        Bei Sonnenuntergang sind Versatz, Frühestens und Spätestens möglich (leer = ohne).
+        Die Zeit wird berechnet und kann um wenige Minuten abweichen.
       collapsed: true
       input:
         spring_position_close:
@@ -186,83 +182,81 @@ blueprint:
               max: 100
               unit_of_measurement: "%"
               mode: slider
-        spring_wd_close_mode:
-          name: "Mo–Fr · Auslöser"
-          default: sun
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenuntergang
-                  value: sun
-                - label: Nicht schließen
-                  value: "none"
-        spring_wd_close_time:
-          name: "Mo–Fr · Uhrzeit"
-          default: "20:00:00"
-          selector:
-            time: {}
-        spring_wd_close_offset:
-          name: "Mo–Fr · Versatz zum Sonnenuntergang"
+        spring_wd_close:
+          name: Mo–Fr
           default:
-            minutes: 0
+            active_choice: Sonnenuntergang
+            Sonnenuntergang: {}
+            Uhrzeit: "20:00:00"
           selector:
-            duration:
-              allow_negative: true
-        spring_wd_close_early:
-          name: "Mo–Fr · frühestens"
-          default: "00:00:00"
-          selector:
-            time: {}
-        spring_wd_close_late:
-          name: "Mo–Fr · spätestens"
-          default: "23:59:00"
-          selector:
-            time: {}
-        spring_we_close_mode:
-          name: "Sa/So · Auslöser"
-          default: sun
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenuntergang
-                  value: sun
-                - label: Nicht schließen
-                  value: "none"
-        spring_we_close_time:
-          name: "Sa/So · Uhrzeit"
-          default: "20:00:00"
-          selector:
-            time: {}
-        spring_we_close_offset:
-          name: "Sa/So · Versatz zum Sonnenuntergang"
+            choose:
+              choices:
+                Uhrzeit:
+                  selector:
+                    time: {}
+                Sonnenuntergang:
+                  selector:
+                    object:
+                      fields:
+                        offset:
+                          label: Versatz (negativ = vorher)
+                          selector:
+                            duration:
+                              allow_negative: true
+                        early:
+                          label: Frühestens
+                          selector:
+                            time: {}
+                        late:
+                          label: Spätestens
+                          selector:
+                            time: {}
+                Nicht schließen:
+                  selector:
+                    constant:
+                      value: true
+                      label: Nicht schließen
+        spring_we_close:
+          name: Sa/So
           default:
-            minutes: 0
+            active_choice: Sonnenuntergang
+            Sonnenuntergang: {}
+            Uhrzeit: "20:00:00"
           selector:
-            duration:
-              allow_negative: true
-        spring_we_close_early:
-          name: "Sa/So · frühestens"
-          default: "00:00:00"
-          selector:
-            time: {}
-        spring_we_close_late:
-          name: "Sa/So · spätestens"
-          default: "23:59:00"
-          selector:
-            time: {}
+            choose:
+              choices:
+                Uhrzeit:
+                  selector:
+                    time: {}
+                Sonnenuntergang:
+                  selector:
+                    object:
+                      fields:
+                        offset:
+                          label: Versatz (negativ = vorher)
+                          selector:
+                            duration:
+                              allow_negative: true
+                        early:
+                          label: Frühestens
+                          selector:
+                            time: {}
+                        late:
+                          label: Spätestens
+                          selector:
+                            time: {}
+                Nicht schließen:
+                  selector:
+                    constant:
+                      value: true
+                      label: Nicht schließen
     summer_open:
       name: Sommer · Öffnen
       icon: mdi:white-balance-sunny
       description: >-
-        Höhe: 100 % = ganz offen. „Uhrzeit“ gilt nur beim Auslöser Uhrzeit.
-        Versatz (negativ = vorher), frühestens und spätestens gelten nur beim Auslöser Sonnenaufgang.
-        00:00 bei frühestens und 23:59 bei spätestens bedeuten: keine Grenze.
+        Höhe: 100 % = ganz offen. Je Tagesart Uhrzeit, Sonnenaufgang oder gar nicht.
+        Bei Sonnenaufgang sind Versatz, Frühestens und Spätestens möglich (leer = ohne).
+        Die Zeit wird berechnet und kann um wenige Minuten abweichen.
       collapsed: true
       input:
         summer_position_open:
@@ -274,83 +268,79 @@ blueprint:
               max: 100
               unit_of_measurement: "%"
               mode: slider
-        summer_wd_open_mode:
-          name: "Mo–Fr · Auslöser"
-          default: time
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenaufgang
-                  value: sun
-                - label: Nicht öffnen
-                  value: "none"
-        summer_wd_open_time:
-          name: "Mo–Fr · Uhrzeit"
-          default: "06:30:00"
-          selector:
-            time: {}
-        summer_wd_open_offset:
-          name: "Mo–Fr · Versatz zum Sonnenaufgang"
+        summer_wd_open:
+          name: Mo–Fr
           default:
-            minutes: 0
+            active_choice: Uhrzeit
+            Uhrzeit: "06:30:00"
           selector:
-            duration:
-              allow_negative: true
-        summer_wd_open_early:
-          name: "Mo–Fr · frühestens"
-          default: "00:00:00"
-          selector:
-            time: {}
-        summer_wd_open_late:
-          name: "Mo–Fr · spätestens"
-          default: "23:59:00"
-          selector:
-            time: {}
-        summer_we_open_mode:
-          name: "Sa/So · Auslöser"
-          default: time
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenaufgang
-                  value: sun
-                - label: Nicht öffnen
-                  value: "none"
-        summer_we_open_time:
-          name: "Sa/So · Uhrzeit"
-          default: "08:30:00"
-          selector:
-            time: {}
-        summer_we_open_offset:
-          name: "Sa/So · Versatz zum Sonnenaufgang"
+            choose:
+              choices:
+                Uhrzeit:
+                  selector:
+                    time: {}
+                Sonnenaufgang:
+                  selector:
+                    object:
+                      fields:
+                        offset:
+                          label: Versatz (negativ = vorher)
+                          selector:
+                            duration:
+                              allow_negative: true
+                        early:
+                          label: Frühestens
+                          selector:
+                            time: {}
+                        late:
+                          label: Spätestens
+                          selector:
+                            time: {}
+                Nicht öffnen:
+                  selector:
+                    constant:
+                      value: true
+                      label: Nicht öffnen
+        summer_we_open:
+          name: Sa/So
           default:
-            minutes: 0
+            active_choice: Uhrzeit
+            Uhrzeit: "08:30:00"
           selector:
-            duration:
-              allow_negative: true
-        summer_we_open_early:
-          name: "Sa/So · frühestens"
-          default: "00:00:00"
-          selector:
-            time: {}
-        summer_we_open_late:
-          name: "Sa/So · spätestens"
-          default: "23:59:00"
-          selector:
-            time: {}
+            choose:
+              choices:
+                Uhrzeit:
+                  selector:
+                    time: {}
+                Sonnenaufgang:
+                  selector:
+                    object:
+                      fields:
+                        offset:
+                          label: Versatz (negativ = vorher)
+                          selector:
+                            duration:
+                              allow_negative: true
+                        early:
+                          label: Frühestens
+                          selector:
+                            time: {}
+                        late:
+                          label: Spätestens
+                          selector:
+                            time: {}
+                Nicht öffnen:
+                  selector:
+                    constant:
+                      value: true
+                      label: Nicht öffnen
     summer_close:
       name: Sommer · Schließen
       icon: mdi:white-balance-sunny
       description: >-
-        Höhe: 0 % = ganz zu. „Uhrzeit“ gilt nur beim Auslöser Uhrzeit.
-        Versatz (negativ = vorher), frühestens und spätestens gelten nur beim Auslöser Sonnenuntergang.
-        00:00 bei frühestens und 23:59 bei spätestens bedeuten: keine Grenze.
+        Höhe: 0 % = ganz zu. Je Tagesart Uhrzeit, Sonnenuntergang oder gar nicht.
+        Bei Sonnenuntergang sind Versatz, Frühestens und Spätestens möglich (leer = ohne).
+        Die Zeit wird berechnet und kann um wenige Minuten abweichen.
       collapsed: true
       input:
         summer_position_close:
@@ -362,83 +352,81 @@ blueprint:
               max: 100
               unit_of_measurement: "%"
               mode: slider
-        summer_wd_close_mode:
-          name: "Mo–Fr · Auslöser"
-          default: sun
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenuntergang
-                  value: sun
-                - label: Nicht schließen
-                  value: "none"
-        summer_wd_close_time:
-          name: "Mo–Fr · Uhrzeit"
-          default: "21:30:00"
-          selector:
-            time: {}
-        summer_wd_close_offset:
-          name: "Mo–Fr · Versatz zum Sonnenuntergang"
+        summer_wd_close:
+          name: Mo–Fr
           default:
-            minutes: 0
+            active_choice: Sonnenuntergang
+            Sonnenuntergang: {}
+            Uhrzeit: "21:30:00"
           selector:
-            duration:
-              allow_negative: true
-        summer_wd_close_early:
-          name: "Mo–Fr · frühestens"
-          default: "00:00:00"
-          selector:
-            time: {}
-        summer_wd_close_late:
-          name: "Mo–Fr · spätestens"
-          default: "23:59:00"
-          selector:
-            time: {}
-        summer_we_close_mode:
-          name: "Sa/So · Auslöser"
-          default: sun
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenuntergang
-                  value: sun
-                - label: Nicht schließen
-                  value: "none"
-        summer_we_close_time:
-          name: "Sa/So · Uhrzeit"
-          default: "21:30:00"
-          selector:
-            time: {}
-        summer_we_close_offset:
-          name: "Sa/So · Versatz zum Sonnenuntergang"
+            choose:
+              choices:
+                Uhrzeit:
+                  selector:
+                    time: {}
+                Sonnenuntergang:
+                  selector:
+                    object:
+                      fields:
+                        offset:
+                          label: Versatz (negativ = vorher)
+                          selector:
+                            duration:
+                              allow_negative: true
+                        early:
+                          label: Frühestens
+                          selector:
+                            time: {}
+                        late:
+                          label: Spätestens
+                          selector:
+                            time: {}
+                Nicht schließen:
+                  selector:
+                    constant:
+                      value: true
+                      label: Nicht schließen
+        summer_we_close:
+          name: Sa/So
           default:
-            minutes: 0
+            active_choice: Sonnenuntergang
+            Sonnenuntergang: {}
+            Uhrzeit: "21:30:00"
           selector:
-            duration:
-              allow_negative: true
-        summer_we_close_early:
-          name: "Sa/So · frühestens"
-          default: "00:00:00"
-          selector:
-            time: {}
-        summer_we_close_late:
-          name: "Sa/So · spätestens"
-          default: "23:59:00"
-          selector:
-            time: {}
+            choose:
+              choices:
+                Uhrzeit:
+                  selector:
+                    time: {}
+                Sonnenuntergang:
+                  selector:
+                    object:
+                      fields:
+                        offset:
+                          label: Versatz (negativ = vorher)
+                          selector:
+                            duration:
+                              allow_negative: true
+                        early:
+                          label: Frühestens
+                          selector:
+                            time: {}
+                        late:
+                          label: Spätestens
+                          selector:
+                            time: {}
+                Nicht schließen:
+                  selector:
+                    constant:
+                      value: true
+                      label: Nicht schließen
     autumn_open:
       name: Herbst · Öffnen
       icon: mdi:leaf
       description: >-
-        Höhe: 100 % = ganz offen. „Uhrzeit“ gilt nur beim Auslöser Uhrzeit.
-        Versatz (negativ = vorher), frühestens und spätestens gelten nur beim Auslöser Sonnenaufgang.
-        00:00 bei frühestens und 23:59 bei spätestens bedeuten: keine Grenze.
+        Höhe: 100 % = ganz offen. Je Tagesart Uhrzeit, Sonnenaufgang oder gar nicht.
+        Bei Sonnenaufgang sind Versatz, Frühestens und Spätestens möglich (leer = ohne).
+        Die Zeit wird berechnet und kann um wenige Minuten abweichen.
       collapsed: true
       input:
         autumn_position_open:
@@ -450,83 +438,79 @@ blueprint:
               max: 100
               unit_of_measurement: "%"
               mode: slider
-        autumn_wd_open_mode:
-          name: "Mo–Fr · Auslöser"
-          default: time
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenaufgang
-                  value: sun
-                - label: Nicht öffnen
-                  value: "none"
-        autumn_wd_open_time:
-          name: "Mo–Fr · Uhrzeit"
-          default: "06:30:00"
-          selector:
-            time: {}
-        autumn_wd_open_offset:
-          name: "Mo–Fr · Versatz zum Sonnenaufgang"
+        autumn_wd_open:
+          name: Mo–Fr
           default:
-            minutes: 0
+            active_choice: Uhrzeit
+            Uhrzeit: "06:30:00"
           selector:
-            duration:
-              allow_negative: true
-        autumn_wd_open_early:
-          name: "Mo–Fr · frühestens"
-          default: "00:00:00"
-          selector:
-            time: {}
-        autumn_wd_open_late:
-          name: "Mo–Fr · spätestens"
-          default: "23:59:00"
-          selector:
-            time: {}
-        autumn_we_open_mode:
-          name: "Sa/So · Auslöser"
-          default: time
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenaufgang
-                  value: sun
-                - label: Nicht öffnen
-                  value: "none"
-        autumn_we_open_time:
-          name: "Sa/So · Uhrzeit"
-          default: "08:30:00"
-          selector:
-            time: {}
-        autumn_we_open_offset:
-          name: "Sa/So · Versatz zum Sonnenaufgang"
+            choose:
+              choices:
+                Uhrzeit:
+                  selector:
+                    time: {}
+                Sonnenaufgang:
+                  selector:
+                    object:
+                      fields:
+                        offset:
+                          label: Versatz (negativ = vorher)
+                          selector:
+                            duration:
+                              allow_negative: true
+                        early:
+                          label: Frühestens
+                          selector:
+                            time: {}
+                        late:
+                          label: Spätestens
+                          selector:
+                            time: {}
+                Nicht öffnen:
+                  selector:
+                    constant:
+                      value: true
+                      label: Nicht öffnen
+        autumn_we_open:
+          name: Sa/So
           default:
-            minutes: 0
+            active_choice: Uhrzeit
+            Uhrzeit: "08:30:00"
           selector:
-            duration:
-              allow_negative: true
-        autumn_we_open_early:
-          name: "Sa/So · frühestens"
-          default: "00:00:00"
-          selector:
-            time: {}
-        autumn_we_open_late:
-          name: "Sa/So · spätestens"
-          default: "23:59:00"
-          selector:
-            time: {}
+            choose:
+              choices:
+                Uhrzeit:
+                  selector:
+                    time: {}
+                Sonnenaufgang:
+                  selector:
+                    object:
+                      fields:
+                        offset:
+                          label: Versatz (negativ = vorher)
+                          selector:
+                            duration:
+                              allow_negative: true
+                        early:
+                          label: Frühestens
+                          selector:
+                            time: {}
+                        late:
+                          label: Spätestens
+                          selector:
+                            time: {}
+                Nicht öffnen:
+                  selector:
+                    constant:
+                      value: true
+                      label: Nicht öffnen
     autumn_close:
       name: Herbst · Schließen
       icon: mdi:leaf
       description: >-
-        Höhe: 0 % = ganz zu. „Uhrzeit“ gilt nur beim Auslöser Uhrzeit.
-        Versatz (negativ = vorher), frühestens und spätestens gelten nur beim Auslöser Sonnenuntergang.
-        00:00 bei frühestens und 23:59 bei spätestens bedeuten: keine Grenze.
+        Höhe: 0 % = ganz zu. Je Tagesart Uhrzeit, Sonnenuntergang oder gar nicht.
+        Bei Sonnenuntergang sind Versatz, Frühestens und Spätestens möglich (leer = ohne).
+        Die Zeit wird berechnet und kann um wenige Minuten abweichen.
       collapsed: true
       input:
         autumn_position_close:
@@ -538,83 +522,81 @@ blueprint:
               max: 100
               unit_of_measurement: "%"
               mode: slider
-        autumn_wd_close_mode:
-          name: "Mo–Fr · Auslöser"
-          default: sun
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenuntergang
-                  value: sun
-                - label: Nicht schließen
-                  value: "none"
-        autumn_wd_close_time:
-          name: "Mo–Fr · Uhrzeit"
-          default: "19:00:00"
-          selector:
-            time: {}
-        autumn_wd_close_offset:
-          name: "Mo–Fr · Versatz zum Sonnenuntergang"
+        autumn_wd_close:
+          name: Mo–Fr
           default:
-            minutes: 0
+            active_choice: Sonnenuntergang
+            Sonnenuntergang: {}
+            Uhrzeit: "19:00:00"
           selector:
-            duration:
-              allow_negative: true
-        autumn_wd_close_early:
-          name: "Mo–Fr · frühestens"
-          default: "00:00:00"
-          selector:
-            time: {}
-        autumn_wd_close_late:
-          name: "Mo–Fr · spätestens"
-          default: "23:59:00"
-          selector:
-            time: {}
-        autumn_we_close_mode:
-          name: "Sa/So · Auslöser"
-          default: sun
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenuntergang
-                  value: sun
-                - label: Nicht schließen
-                  value: "none"
-        autumn_we_close_time:
-          name: "Sa/So · Uhrzeit"
-          default: "19:00:00"
-          selector:
-            time: {}
-        autumn_we_close_offset:
-          name: "Sa/So · Versatz zum Sonnenuntergang"
+            choose:
+              choices:
+                Uhrzeit:
+                  selector:
+                    time: {}
+                Sonnenuntergang:
+                  selector:
+                    object:
+                      fields:
+                        offset:
+                          label: Versatz (negativ = vorher)
+                          selector:
+                            duration:
+                              allow_negative: true
+                        early:
+                          label: Frühestens
+                          selector:
+                            time: {}
+                        late:
+                          label: Spätestens
+                          selector:
+                            time: {}
+                Nicht schließen:
+                  selector:
+                    constant:
+                      value: true
+                      label: Nicht schließen
+        autumn_we_close:
+          name: Sa/So
           default:
-            minutes: 0
+            active_choice: Sonnenuntergang
+            Sonnenuntergang: {}
+            Uhrzeit: "19:00:00"
           selector:
-            duration:
-              allow_negative: true
-        autumn_we_close_early:
-          name: "Sa/So · frühestens"
-          default: "00:00:00"
-          selector:
-            time: {}
-        autumn_we_close_late:
-          name: "Sa/So · spätestens"
-          default: "23:59:00"
-          selector:
-            time: {}
+            choose:
+              choices:
+                Uhrzeit:
+                  selector:
+                    time: {}
+                Sonnenuntergang:
+                  selector:
+                    object:
+                      fields:
+                        offset:
+                          label: Versatz (negativ = vorher)
+                          selector:
+                            duration:
+                              allow_negative: true
+                        early:
+                          label: Frühestens
+                          selector:
+                            time: {}
+                        late:
+                          label: Spätestens
+                          selector:
+                            time: {}
+                Nicht schließen:
+                  selector:
+                    constant:
+                      value: true
+                      label: Nicht schließen
     winter_open:
       name: Winter · Öffnen
       icon: mdi:snowflake
       description: >-
-        Höhe: 100 % = ganz offen. „Uhrzeit“ gilt nur beim Auslöser Uhrzeit.
-        Versatz (negativ = vorher), frühestens und spätestens gelten nur beim Auslöser Sonnenaufgang.
-        00:00 bei frühestens und 23:59 bei spätestens bedeuten: keine Grenze.
+        Höhe: 100 % = ganz offen. Je Tagesart Uhrzeit, Sonnenaufgang oder gar nicht.
+        Bei Sonnenaufgang sind Versatz, Frühestens und Spätestens möglich (leer = ohne).
+        Die Zeit wird berechnet und kann um wenige Minuten abweichen.
       collapsed: true
       input:
         winter_position_open:
@@ -626,83 +608,79 @@ blueprint:
               max: 100
               unit_of_measurement: "%"
               mode: slider
-        winter_wd_open_mode:
-          name: "Mo–Fr · Auslöser"
-          default: time
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenaufgang
-                  value: sun
-                - label: Nicht öffnen
-                  value: "none"
-        winter_wd_open_time:
-          name: "Mo–Fr · Uhrzeit"
-          default: "07:00:00"
-          selector:
-            time: {}
-        winter_wd_open_offset:
-          name: "Mo–Fr · Versatz zum Sonnenaufgang"
+        winter_wd_open:
+          name: Mo–Fr
           default:
-            minutes: 0
+            active_choice: Uhrzeit
+            Uhrzeit: "07:00:00"
           selector:
-            duration:
-              allow_negative: true
-        winter_wd_open_early:
-          name: "Mo–Fr · frühestens"
-          default: "00:00:00"
-          selector:
-            time: {}
-        winter_wd_open_late:
-          name: "Mo–Fr · spätestens"
-          default: "23:59:00"
-          selector:
-            time: {}
-        winter_we_open_mode:
-          name: "Sa/So · Auslöser"
-          default: time
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenaufgang
-                  value: sun
-                - label: Nicht öffnen
-                  value: "none"
-        winter_we_open_time:
-          name: "Sa/So · Uhrzeit"
-          default: "08:30:00"
-          selector:
-            time: {}
-        winter_we_open_offset:
-          name: "Sa/So · Versatz zum Sonnenaufgang"
+            choose:
+              choices:
+                Uhrzeit:
+                  selector:
+                    time: {}
+                Sonnenaufgang:
+                  selector:
+                    object:
+                      fields:
+                        offset:
+                          label: Versatz (negativ = vorher)
+                          selector:
+                            duration:
+                              allow_negative: true
+                        early:
+                          label: Frühestens
+                          selector:
+                            time: {}
+                        late:
+                          label: Spätestens
+                          selector:
+                            time: {}
+                Nicht öffnen:
+                  selector:
+                    constant:
+                      value: true
+                      label: Nicht öffnen
+        winter_we_open:
+          name: Sa/So
           default:
-            minutes: 0
+            active_choice: Uhrzeit
+            Uhrzeit: "08:30:00"
           selector:
-            duration:
-              allow_negative: true
-        winter_we_open_early:
-          name: "Sa/So · frühestens"
-          default: "00:00:00"
-          selector:
-            time: {}
-        winter_we_open_late:
-          name: "Sa/So · spätestens"
-          default: "23:59:00"
-          selector:
-            time: {}
+            choose:
+              choices:
+                Uhrzeit:
+                  selector:
+                    time: {}
+                Sonnenaufgang:
+                  selector:
+                    object:
+                      fields:
+                        offset:
+                          label: Versatz (negativ = vorher)
+                          selector:
+                            duration:
+                              allow_negative: true
+                        early:
+                          label: Frühestens
+                          selector:
+                            time: {}
+                        late:
+                          label: Spätestens
+                          selector:
+                            time: {}
+                Nicht öffnen:
+                  selector:
+                    constant:
+                      value: true
+                      label: Nicht öffnen
     winter_close:
       name: Winter · Schließen
       icon: mdi:snowflake
       description: >-
-        Höhe: 0 % = ganz zu. „Uhrzeit“ gilt nur beim Auslöser Uhrzeit.
-        Versatz (negativ = vorher), frühestens und spätestens gelten nur beim Auslöser Sonnenuntergang.
-        00:00 bei frühestens und 23:59 bei spätestens bedeuten: keine Grenze.
+        Höhe: 0 % = ganz zu. Je Tagesart Uhrzeit, Sonnenuntergang oder gar nicht.
+        Bei Sonnenuntergang sind Versatz, Frühestens und Spätestens möglich (leer = ohne).
+        Die Zeit wird berechnet und kann um wenige Minuten abweichen.
       collapsed: true
       input:
         winter_position_close:
@@ -714,77 +692,74 @@ blueprint:
               max: 100
               unit_of_measurement: "%"
               mode: slider
-        winter_wd_close_mode:
-          name: "Mo–Fr · Auslöser"
-          default: sun
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenuntergang
-                  value: sun
-                - label: Nicht schließen
-                  value: "none"
-        winter_wd_close_time:
-          name: "Mo–Fr · Uhrzeit"
-          default: "17:00:00"
-          selector:
-            time: {}
-        winter_wd_close_offset:
-          name: "Mo–Fr · Versatz zum Sonnenuntergang"
+        winter_wd_close:
+          name: Mo–Fr
           default:
-            minutes: 0
+            active_choice: Sonnenuntergang
+            Sonnenuntergang: {}
+            Uhrzeit: "17:00:00"
           selector:
-            duration:
-              allow_negative: true
-        winter_wd_close_early:
-          name: "Mo–Fr · frühestens"
-          default: "00:00:00"
-          selector:
-            time: {}
-        winter_wd_close_late:
-          name: "Mo–Fr · spätestens"
-          default: "23:59:00"
-          selector:
-            time: {}
-        winter_we_close_mode:
-          name: "Sa/So · Auslöser"
-          default: sun
-          selector:
-            select:
-              mode: dropdown
-              options:
-                - label: Uhrzeit
-                  value: time
-                - label: Sonnenuntergang
-                  value: sun
-                - label: Nicht schließen
-                  value: "none"
-        winter_we_close_time:
-          name: "Sa/So · Uhrzeit"
-          default: "17:00:00"
-          selector:
-            time: {}
-        winter_we_close_offset:
-          name: "Sa/So · Versatz zum Sonnenuntergang"
+            choose:
+              choices:
+                Uhrzeit:
+                  selector:
+                    time: {}
+                Sonnenuntergang:
+                  selector:
+                    object:
+                      fields:
+                        offset:
+                          label: Versatz (negativ = vorher)
+                          selector:
+                            duration:
+                              allow_negative: true
+                        early:
+                          label: Frühestens
+                          selector:
+                            time: {}
+                        late:
+                          label: Spätestens
+                          selector:
+                            time: {}
+                Nicht schließen:
+                  selector:
+                    constant:
+                      value: true
+                      label: Nicht schließen
+        winter_we_close:
+          name: Sa/So
           default:
-            minutes: 0
+            active_choice: Sonnenuntergang
+            Sonnenuntergang: {}
+            Uhrzeit: "17:00:00"
           selector:
-            duration:
-              allow_negative: true
-        winter_we_close_early:
-          name: "Sa/So · frühestens"
-          default: "00:00:00"
-          selector:
-            time: {}
-        winter_we_close_late:
-          name: "Sa/So · spätestens"
-          default: "23:59:00"
-          selector:
-            time: {}
-
+            choose:
+              choices:
+                Uhrzeit:
+                  selector:
+                    time: {}
+                Sonnenuntergang:
+                  selector:
+                    object:
+                      fields:
+                        offset:
+                          label: Versatz (negativ = vorher)
+                          selector:
+                            duration:
+                              allow_negative: true
+                        early:
+                          label: Frühestens
+                          selector:
+                            time: {}
+                        late:
+                          label: Spätestens
+                          selector:
+                            time: {}
+                Nicht schließen:
+                  selector:
+                    constant:
+                      value: true
+                      label: Nicht schließen
     # ----- Anwesenheit -----
     presence:
       name: Anwesenheit
@@ -1097,54 +1072,26 @@ trace:
   stored_traces: 20
 
 trigger_variables:
-  spring_wd_open_mode: !input spring_wd_open_mode
-  spring_we_open_mode: !input spring_we_open_mode
-  spring_wd_close_mode: !input spring_wd_close_mode
-  spring_we_close_mode: !input spring_we_close_mode
-  summer_wd_open_mode: !input summer_wd_open_mode
-  summer_we_open_mode: !input summer_we_open_mode
-  summer_wd_close_mode: !input summer_wd_close_mode
-  summer_we_close_mode: !input summer_we_close_mode
-  autumn_wd_open_mode: !input autumn_wd_open_mode
-  autumn_we_open_mode: !input autumn_we_open_mode
-  autumn_wd_close_mode: !input autumn_wd_close_mode
-  autumn_we_close_mode: !input autumn_we_close_mode
-  winter_wd_open_mode: !input winter_wd_open_mode
-  winter_we_open_mode: !input winter_we_open_mode
-  winter_wd_close_mode: !input winter_wd_close_mode
-  winter_we_close_mode: !input winter_we_close_mode
-  spring_wd_open_early: !input spring_wd_open_early
-  spring_wd_open_late: !input spring_wd_open_late
-  spring_we_open_early: !input spring_we_open_early
-  spring_we_open_late: !input spring_we_open_late
-  spring_wd_close_early: !input spring_wd_close_early
-  spring_wd_close_late: !input spring_wd_close_late
-  spring_we_close_early: !input spring_we_close_early
-  spring_we_close_late: !input spring_we_close_late
-  summer_wd_open_early: !input summer_wd_open_early
-  summer_wd_open_late: !input summer_wd_open_late
-  summer_we_open_early: !input summer_we_open_early
-  summer_we_open_late: !input summer_we_open_late
-  summer_wd_close_early: !input summer_wd_close_early
-  summer_wd_close_late: !input summer_wd_close_late
-  summer_we_close_early: !input summer_we_close_early
-  summer_we_close_late: !input summer_we_close_late
-  autumn_wd_open_early: !input autumn_wd_open_early
-  autumn_wd_open_late: !input autumn_wd_open_late
-  autumn_we_open_early: !input autumn_we_open_early
-  autumn_we_open_late: !input autumn_we_open_late
-  autumn_wd_close_early: !input autumn_wd_close_early
-  autumn_wd_close_late: !input autumn_wd_close_late
-  autumn_we_close_early: !input autumn_we_close_early
-  autumn_we_close_late: !input autumn_we_close_late
-  winter_wd_open_early: !input winter_wd_open_early
-  winter_wd_open_late: !input winter_wd_open_late
-  winter_we_open_early: !input winter_we_open_early
-  winter_we_open_late: !input winter_we_open_late
-  winter_wd_close_early: !input winter_wd_close_early
-  winter_wd_close_late: !input winter_wd_close_late
-  winter_we_close_early: !input winter_we_close_early
-  winter_we_close_late: !input winter_we_close_late
+  season_entity: !input season_entity
+  holidays: !input holidays
+  slots_open:
+    spring_wd: !input spring_wd_open
+    spring_we: !input spring_we_open
+    summer_wd: !input summer_wd_open
+    summer_we: !input summer_we_open
+    autumn_wd: !input autumn_wd_open
+    autumn_we: !input autumn_we_open
+    winter_wd: !input winter_wd_open
+    winter_we: !input winter_we_open
+  slots_close:
+    spring_wd: !input spring_wd_close
+    spring_we: !input spring_we_close
+    summer_wd: !input summer_wd_close
+    summer_we: !input summer_we_close
+    autumn_wd: !input autumn_wd_close
+    autumn_we: !input autumn_we_close
+    winter_wd: !input winter_wd_close
+    winter_we: !input winter_we_close
   north_azimuth: !input north_azimuth
   heat_north_enabled: !input heat_north_enabled
   heat_north_covers: !input heat_north_covers
@@ -1247,70 +1194,13 @@ variables:
     autumn_close: !input autumn_position_close
     winter_open: !input winter_position_open
     winter_close: !input winter_position_close
-  modes:
-    spring_wd_open: !input spring_wd_open_mode
-    spring_we_open: !input spring_we_open_mode
-    spring_wd_close: !input spring_wd_close_mode
-    spring_we_close: !input spring_we_close_mode
-    summer_wd_open: !input summer_wd_open_mode
-    summer_we_open: !input summer_we_open_mode
-    summer_wd_close: !input summer_wd_close_mode
-    summer_we_close: !input summer_we_close_mode
-    autumn_wd_open: !input autumn_wd_open_mode
-    autumn_we_open: !input autumn_we_open_mode
-    autumn_wd_close: !input autumn_wd_close_mode
-    autumn_we_close: !input autumn_we_close_mode
-    winter_wd_open: !input winter_wd_open_mode
-    winter_we_open: !input winter_we_open_mode
-    winter_wd_close: !input winter_wd_close_mode
-    winter_we_close: !input winter_we_close_mode
-  bounds:
-    spring_wd_open_early: !input spring_wd_open_early
-    spring_wd_open_late: !input spring_wd_open_late
-    spring_we_open_early: !input spring_we_open_early
-    spring_we_open_late: !input spring_we_open_late
-    spring_wd_close_early: !input spring_wd_close_early
-    spring_wd_close_late: !input spring_wd_close_late
-    spring_we_close_early: !input spring_we_close_early
-    spring_we_close_late: !input spring_we_close_late
-    summer_wd_open_early: !input summer_wd_open_early
-    summer_wd_open_late: !input summer_wd_open_late
-    summer_we_open_early: !input summer_we_open_early
-    summer_we_open_late: !input summer_we_open_late
-    summer_wd_close_early: !input summer_wd_close_early
-    summer_wd_close_late: !input summer_wd_close_late
-    summer_we_close_early: !input summer_we_close_early
-    summer_we_close_late: !input summer_we_close_late
-    autumn_wd_open_early: !input autumn_wd_open_early
-    autumn_wd_open_late: !input autumn_wd_open_late
-    autumn_we_open_early: !input autumn_we_open_early
-    autumn_we_open_late: !input autumn_we_open_late
-    autumn_wd_close_early: !input autumn_wd_close_early
-    autumn_wd_close_late: !input autumn_wd_close_late
-    autumn_we_close_early: !input autumn_we_close_early
-    autumn_we_close_late: !input autumn_we_close_late
-    winter_wd_open_early: !input winter_wd_open_early
-    winter_wd_open_late: !input winter_wd_open_late
-    winter_we_open_early: !input winter_we_open_early
-    winter_we_open_late: !input winter_we_open_late
-    winter_wd_close_early: !input winter_wd_close_early
-    winter_wd_close_late: !input winter_wd_close_late
-    winter_we_close_early: !input winter_we_close_early
-    winter_we_close_late: !input winter_we_close_late
   day: >-
     {{ 'we' if now().isoweekday() > 5
        or holidays | select('is_state', 'on') | list | count > 0 else 'wd' }}
-  # Der Zeitpunkt <jahreszeit>_<wd|we>_<open|close>, der jetzt dran ist, sonst leer.
+  # Beim Zeitplan: <jahreszeit>_<wd|we>_<open|close>, sonst leer.
   slot: >-
     {% set id = trigger.id | default('', true) %}
-    {% set p = id.split('_') %}
-    {% set season = states(season_entity) %}
-    {% if p | count == 4 and p[0] in ['early', 'late'] %}
-      {% set key = p[1:] | join('_') %}
-      {{ key if p[1] == season and p[2] == day and modes.get(key) == 'sun' else '' }}
-    {% elif p | count == 3 and p[0] == season and p[1] == day and modes.get(id) == trigger.platform %}
-      {{ id }}
-    {% endif %}
+    {{ states(season_entity) ~ '_' ~ day ~ '_' ~ id if id in ['open', 'close'] else '' }}
   # Rollläden in der Hitze, je mit ihrer Höhe.
   hot: >-
     {% set ns = namespace(map={}) %}
@@ -1349,6 +1239,70 @@ variables:
     {{ ns.map }}
 
 triggers:
+  - trigger: template
+    id: open
+    value_template: >-
+      {% set day = 'we' if now().isoweekday() > 5
+           or holidays | select('is_state', 'on') | list | count > 0 else 'wd' %}
+      {% set c = slots_open.get(states(season_entity) ~ '_' ~ day, {}) %}
+      {% set t = none %}
+      {% if c.active_choice == 'Uhrzeit' and c.get('Uhrzeit') %}
+        {% set t = today_at(c.get('Uhrzeit')) %}
+      {% elif c.active_choice == 'Sonnenaufgang' %}
+        {% set noon = state_attr('sun.sun', 'next_noon') %}
+        {% set other = state_attr('sun.sun', 'next_setting') %}
+        {% if noon and other %}
+          {# Gespiegelt am Sonnenhöchststand: Diese Werte ändern sich rund um das Ereignis nicht. #}
+          {% set noon = as_datetime(noon) %}
+          {% set other = as_datetime(other) %}
+          {% set noon = noon - timedelta(days=(as_local(noon).date() - now().date()).days) %}
+          {% set other = other - timedelta(days=(as_local(other).date() - now().date()).days) %}
+          {% set cfg = c.get('Sonnenaufgang') or {} %}
+          {% set o = cfg.get('offset') or {} %}
+          {% set t = noon + (noon - other) + timedelta(
+               days=o.get('days', 0), hours=o.get('hours', 0),
+               minutes=o.get('minutes', 0), seconds=o.get('seconds', 0)) %}
+          {% if cfg.get('early') and cfg.get('early')[:5] != '00:00' %}
+            {% set t = [t, today_at(cfg.get('early'))] | max %}
+          {% endif %}
+          {% if cfg.get('late') and cfg.get('late')[:5] != '23:59' %}
+            {% set t = [t, today_at(cfg.get('late'))] | min %}
+          {% endif %}
+        {% endif %}
+      {% endif %}
+      {{ t is not none and t <= now() < t + timedelta(minutes=5) }}
+  - trigger: template
+    id: close
+    value_template: >-
+      {% set day = 'we' if now().isoweekday() > 5
+           or holidays | select('is_state', 'on') | list | count > 0 else 'wd' %}
+      {% set c = slots_close.get(states(season_entity) ~ '_' ~ day, {}) %}
+      {% set t = none %}
+      {% if c.active_choice == 'Uhrzeit' and c.get('Uhrzeit') %}
+        {% set t = today_at(c.get('Uhrzeit')) %}
+      {% elif c.active_choice == 'Sonnenuntergang' %}
+        {% set noon = state_attr('sun.sun', 'next_noon') %}
+        {% set other = state_attr('sun.sun', 'next_rising') %}
+        {% if noon and other %}
+          {# Gespiegelt am Sonnenhöchststand: Diese Werte ändern sich rund um das Ereignis nicht. #}
+          {% set noon = as_datetime(noon) %}
+          {% set other = as_datetime(other) %}
+          {% set noon = noon - timedelta(days=(as_local(noon).date() - now().date()).days) %}
+          {% set other = other - timedelta(days=(as_local(other).date() - now().date()).days) %}
+          {% set cfg = c.get('Sonnenuntergang') or {} %}
+          {% set o = cfg.get('offset') or {} %}
+          {% set t = noon + (noon - other) + timedelta(
+               days=o.get('days', 0), hours=o.get('hours', 0),
+               minutes=o.get('minutes', 0), seconds=o.get('seconds', 0)) %}
+          {% if cfg.get('early') and cfg.get('early')[:5] != '00:00' %}
+            {% set t = [t, today_at(cfg.get('early'))] | max %}
+          {% endif %}
+          {% if cfg.get('late') and cfg.get('late')[:5] != '23:59' %}
+            {% set t = [t, today_at(cfg.get('late'))] | min %}
+          {% endif %}
+        {% endif %}
+      {% endif %}
+      {{ t is not none and t <= now() < t + timedelta(minutes=5) }}
   - trigger: state
     id: away
     entity_id: !input house_mode
@@ -1363,279 +1317,6 @@ triggers:
     not_from:
       - unavailable
       - unknown
-  - trigger: time
-    id: spring_wd_open
-    at: !input spring_wd_open_time
-    enabled: "{{ spring_wd_open_mode == 'time' }}"
-  - trigger: sun
-    id: spring_wd_open
-    event: sunrise
-    offset: !input spring_wd_open_offset
-    enabled: "{{ spring_wd_open_mode == 'sun' }}"
-  - trigger: time
-    id: spring_we_open
-    at: !input spring_we_open_time
-    enabled: "{{ spring_we_open_mode == 'time' }}"
-  - trigger: sun
-    id: spring_we_open
-    event: sunrise
-    offset: !input spring_we_open_offset
-    enabled: "{{ spring_we_open_mode == 'sun' }}"
-  - trigger: time
-    id: spring_wd_close
-    at: !input spring_wd_close_time
-    enabled: "{{ spring_wd_close_mode == 'time' }}"
-  - trigger: sun
-    id: spring_wd_close
-    event: sunset
-    offset: !input spring_wd_close_offset
-    enabled: "{{ spring_wd_close_mode == 'sun' }}"
-  - trigger: time
-    id: spring_we_close
-    at: !input spring_we_close_time
-    enabled: "{{ spring_we_close_mode == 'time' }}"
-  - trigger: sun
-    id: spring_we_close
-    event: sunset
-    offset: !input spring_we_close_offset
-    enabled: "{{ spring_we_close_mode == 'sun' }}"
-  - trigger: time
-    id: summer_wd_open
-    at: !input summer_wd_open_time
-    enabled: "{{ summer_wd_open_mode == 'time' }}"
-  - trigger: sun
-    id: summer_wd_open
-    event: sunrise
-    offset: !input summer_wd_open_offset
-    enabled: "{{ summer_wd_open_mode == 'sun' }}"
-  - trigger: time
-    id: summer_we_open
-    at: !input summer_we_open_time
-    enabled: "{{ summer_we_open_mode == 'time' }}"
-  - trigger: sun
-    id: summer_we_open
-    event: sunrise
-    offset: !input summer_we_open_offset
-    enabled: "{{ summer_we_open_mode == 'sun' }}"
-  - trigger: time
-    id: summer_wd_close
-    at: !input summer_wd_close_time
-    enabled: "{{ summer_wd_close_mode == 'time' }}"
-  - trigger: sun
-    id: summer_wd_close
-    event: sunset
-    offset: !input summer_wd_close_offset
-    enabled: "{{ summer_wd_close_mode == 'sun' }}"
-  - trigger: time
-    id: summer_we_close
-    at: !input summer_we_close_time
-    enabled: "{{ summer_we_close_mode == 'time' }}"
-  - trigger: sun
-    id: summer_we_close
-    event: sunset
-    offset: !input summer_we_close_offset
-    enabled: "{{ summer_we_close_mode == 'sun' }}"
-  - trigger: time
-    id: autumn_wd_open
-    at: !input autumn_wd_open_time
-    enabled: "{{ autumn_wd_open_mode == 'time' }}"
-  - trigger: sun
-    id: autumn_wd_open
-    event: sunrise
-    offset: !input autumn_wd_open_offset
-    enabled: "{{ autumn_wd_open_mode == 'sun' }}"
-  - trigger: time
-    id: autumn_we_open
-    at: !input autumn_we_open_time
-    enabled: "{{ autumn_we_open_mode == 'time' }}"
-  - trigger: sun
-    id: autumn_we_open
-    event: sunrise
-    offset: !input autumn_we_open_offset
-    enabled: "{{ autumn_we_open_mode == 'sun' }}"
-  - trigger: time
-    id: autumn_wd_close
-    at: !input autumn_wd_close_time
-    enabled: "{{ autumn_wd_close_mode == 'time' }}"
-  - trigger: sun
-    id: autumn_wd_close
-    event: sunset
-    offset: !input autumn_wd_close_offset
-    enabled: "{{ autumn_wd_close_mode == 'sun' }}"
-  - trigger: time
-    id: autumn_we_close
-    at: !input autumn_we_close_time
-    enabled: "{{ autumn_we_close_mode == 'time' }}"
-  - trigger: sun
-    id: autumn_we_close
-    event: sunset
-    offset: !input autumn_we_close_offset
-    enabled: "{{ autumn_we_close_mode == 'sun' }}"
-  - trigger: time
-    id: winter_wd_open
-    at: !input winter_wd_open_time
-    enabled: "{{ winter_wd_open_mode == 'time' }}"
-  - trigger: sun
-    id: winter_wd_open
-    event: sunrise
-    offset: !input winter_wd_open_offset
-    enabled: "{{ winter_wd_open_mode == 'sun' }}"
-  - trigger: time
-    id: winter_we_open
-    at: !input winter_we_open_time
-    enabled: "{{ winter_we_open_mode == 'time' }}"
-  - trigger: sun
-    id: winter_we_open
-    event: sunrise
-    offset: !input winter_we_open_offset
-    enabled: "{{ winter_we_open_mode == 'sun' }}"
-  - trigger: time
-    id: winter_wd_close
-    at: !input winter_wd_close_time
-    enabled: "{{ winter_wd_close_mode == 'time' }}"
-  - trigger: sun
-    id: winter_wd_close
-    event: sunset
-    offset: !input winter_wd_close_offset
-    enabled: "{{ winter_wd_close_mode == 'sun' }}"
-  - trigger: time
-    id: winter_we_close
-    at: !input winter_we_close_time
-    enabled: "{{ winter_we_close_mode == 'time' }}"
-  - trigger: sun
-    id: winter_we_close
-    event: sunset
-    offset: !input winter_we_close_offset
-    enabled: "{{ winter_we_close_mode == 'sun' }}"
-  # Frühestens/spätestens beim Sonnenstand
-  - trigger: time
-    id: early_spring_wd_open
-    at: !input spring_wd_open_early
-    enabled: "{{ spring_wd_open_early != '00:00:00' }}"
-  - trigger: time
-    id: late_spring_wd_open
-    at: !input spring_wd_open_late
-    enabled: "{{ spring_wd_open_late != '23:59:00' }}"
-  - trigger: time
-    id: early_spring_we_open
-    at: !input spring_we_open_early
-    enabled: "{{ spring_we_open_early != '00:00:00' }}"
-  - trigger: time
-    id: late_spring_we_open
-    at: !input spring_we_open_late
-    enabled: "{{ spring_we_open_late != '23:59:00' }}"
-  - trigger: time
-    id: early_spring_wd_close
-    at: !input spring_wd_close_early
-    enabled: "{{ spring_wd_close_early != '00:00:00' }}"
-  - trigger: time
-    id: late_spring_wd_close
-    at: !input spring_wd_close_late
-    enabled: "{{ spring_wd_close_late != '23:59:00' }}"
-  - trigger: time
-    id: early_spring_we_close
-    at: !input spring_we_close_early
-    enabled: "{{ spring_we_close_early != '00:00:00' }}"
-  - trigger: time
-    id: late_spring_we_close
-    at: !input spring_we_close_late
-    enabled: "{{ spring_we_close_late != '23:59:00' }}"
-  - trigger: time
-    id: early_summer_wd_open
-    at: !input summer_wd_open_early
-    enabled: "{{ summer_wd_open_early != '00:00:00' }}"
-  - trigger: time
-    id: late_summer_wd_open
-    at: !input summer_wd_open_late
-    enabled: "{{ summer_wd_open_late != '23:59:00' }}"
-  - trigger: time
-    id: early_summer_we_open
-    at: !input summer_we_open_early
-    enabled: "{{ summer_we_open_early != '00:00:00' }}"
-  - trigger: time
-    id: late_summer_we_open
-    at: !input summer_we_open_late
-    enabled: "{{ summer_we_open_late != '23:59:00' }}"
-  - trigger: time
-    id: early_summer_wd_close
-    at: !input summer_wd_close_early
-    enabled: "{{ summer_wd_close_early != '00:00:00' }}"
-  - trigger: time
-    id: late_summer_wd_close
-    at: !input summer_wd_close_late
-    enabled: "{{ summer_wd_close_late != '23:59:00' }}"
-  - trigger: time
-    id: early_summer_we_close
-    at: !input summer_we_close_early
-    enabled: "{{ summer_we_close_early != '00:00:00' }}"
-  - trigger: time
-    id: late_summer_we_close
-    at: !input summer_we_close_late
-    enabled: "{{ summer_we_close_late != '23:59:00' }}"
-  - trigger: time
-    id: early_autumn_wd_open
-    at: !input autumn_wd_open_early
-    enabled: "{{ autumn_wd_open_early != '00:00:00' }}"
-  - trigger: time
-    id: late_autumn_wd_open
-    at: !input autumn_wd_open_late
-    enabled: "{{ autumn_wd_open_late != '23:59:00' }}"
-  - trigger: time
-    id: early_autumn_we_open
-    at: !input autumn_we_open_early
-    enabled: "{{ autumn_we_open_early != '00:00:00' }}"
-  - trigger: time
-    id: late_autumn_we_open
-    at: !input autumn_we_open_late
-    enabled: "{{ autumn_we_open_late != '23:59:00' }}"
-  - trigger: time
-    id: early_autumn_wd_close
-    at: !input autumn_wd_close_early
-    enabled: "{{ autumn_wd_close_early != '00:00:00' }}"
-  - trigger: time
-    id: late_autumn_wd_close
-    at: !input autumn_wd_close_late
-    enabled: "{{ autumn_wd_close_late != '23:59:00' }}"
-  - trigger: time
-    id: early_autumn_we_close
-    at: !input autumn_we_close_early
-    enabled: "{{ autumn_we_close_early != '00:00:00' }}"
-  - trigger: time
-    id: late_autumn_we_close
-    at: !input autumn_we_close_late
-    enabled: "{{ autumn_we_close_late != '23:59:00' }}"
-  - trigger: time
-    id: early_winter_wd_open
-    at: !input winter_wd_open_early
-    enabled: "{{ winter_wd_open_early != '00:00:00' }}"
-  - trigger: time
-    id: late_winter_wd_open
-    at: !input winter_wd_open_late
-    enabled: "{{ winter_wd_open_late != '23:59:00' }}"
-  - trigger: time
-    id: early_winter_we_open
-    at: !input winter_we_open_early
-    enabled: "{{ winter_we_open_early != '00:00:00' }}"
-  - trigger: time
-    id: late_winter_we_open
-    at: !input winter_we_open_late
-    enabled: "{{ winter_we_open_late != '23:59:00' }}"
-  - trigger: time
-    id: early_winter_wd_close
-    at: !input winter_wd_close_early
-    enabled: "{{ winter_wd_close_early != '00:00:00' }}"
-  - trigger: time
-    id: late_winter_wd_close
-    at: !input winter_wd_close_late
-    enabled: "{{ winter_wd_close_late != '23:59:00' }}"
-  - trigger: time
-    id: early_winter_we_close
-    at: !input winter_we_close_early
-    enabled: "{{ winter_we_close_early != '00:00:00' }}"
-  - trigger: time
-    id: late_winter_we_close
-    at: !input winter_we_close_late
-    enabled: "{{ winter_we_close_late != '23:59:00' }}"
   # Hitzeschutz je Himmelsrichtung
   - trigger: template
     id: heat_start
@@ -1722,180 +1403,6 @@ triggers:
     id: heat_start
     enabled: "{{ heat_sensor | count > 0 and (heat_north_enabled and heat_north_covers | count > 0 or heat_east_enabled and heat_east_covers | count > 0 or heat_south_enabled and heat_south_covers | count > 0 or heat_west_enabled and heat_west_covers | count > 0) }}"
 
-conditions:
-  - alias: Trigger ist jetzt dran
-    condition: or
-    conditions:
-      - "{{ trigger.id | default('', true) in ['heat_start', 'heat_end', 'away', 'home'] }}"
-      - "{{ slot != '' and trigger.platform == 'time' and trigger.id == slot }}"
-      # Sonnenstand innerhalb der Grenzen
-      - and:
-          - "{{ slot != '' and trigger.platform == 'sun' }}"
-          - >-
-            {% set now_hm = now().strftime('%H:%M') %}
-            {{ bounds[slot ~ '_early'][:5] <= now_hm <= bounds[slot ~ '_late'][:5] }}
-      # Frühestens-Zeit erreicht und Sonnenereignis schon vorbei
-      - and:
-          - "{{ slot == 'spring_wd_open' and trigger.id.startswith('early_') }}"
-          - condition: sun
-            after: sunrise
-            after_offset: !input spring_wd_open_offset
-      - and:
-          - "{{ slot == 'spring_we_open' and trigger.id.startswith('early_') }}"
-          - condition: sun
-            after: sunrise
-            after_offset: !input spring_we_open_offset
-      - and:
-          - "{{ slot == 'spring_wd_close' and trigger.id.startswith('early_') }}"
-          - condition: sun
-            after: sunset
-            after_offset: !input spring_wd_close_offset
-      - and:
-          - "{{ slot == 'spring_we_close' and trigger.id.startswith('early_') }}"
-          - condition: sun
-            after: sunset
-            after_offset: !input spring_we_close_offset
-      - and:
-          - "{{ slot == 'summer_wd_open' and trigger.id.startswith('early_') }}"
-          - condition: sun
-            after: sunrise
-            after_offset: !input summer_wd_open_offset
-      - and:
-          - "{{ slot == 'summer_we_open' and trigger.id.startswith('early_') }}"
-          - condition: sun
-            after: sunrise
-            after_offset: !input summer_we_open_offset
-      - and:
-          - "{{ slot == 'summer_wd_close' and trigger.id.startswith('early_') }}"
-          - condition: sun
-            after: sunset
-            after_offset: !input summer_wd_close_offset
-      - and:
-          - "{{ slot == 'summer_we_close' and trigger.id.startswith('early_') }}"
-          - condition: sun
-            after: sunset
-            after_offset: !input summer_we_close_offset
-      - and:
-          - "{{ slot == 'autumn_wd_open' and trigger.id.startswith('early_') }}"
-          - condition: sun
-            after: sunrise
-            after_offset: !input autumn_wd_open_offset
-      - and:
-          - "{{ slot == 'autumn_we_open' and trigger.id.startswith('early_') }}"
-          - condition: sun
-            after: sunrise
-            after_offset: !input autumn_we_open_offset
-      - and:
-          - "{{ slot == 'autumn_wd_close' and trigger.id.startswith('early_') }}"
-          - condition: sun
-            after: sunset
-            after_offset: !input autumn_wd_close_offset
-      - and:
-          - "{{ slot == 'autumn_we_close' and trigger.id.startswith('early_') }}"
-          - condition: sun
-            after: sunset
-            after_offset: !input autumn_we_close_offset
-      - and:
-          - "{{ slot == 'winter_wd_open' and trigger.id.startswith('early_') }}"
-          - condition: sun
-            after: sunrise
-            after_offset: !input winter_wd_open_offset
-      - and:
-          - "{{ slot == 'winter_we_open' and trigger.id.startswith('early_') }}"
-          - condition: sun
-            after: sunrise
-            after_offset: !input winter_we_open_offset
-      - and:
-          - "{{ slot == 'winter_wd_close' and trigger.id.startswith('early_') }}"
-          - condition: sun
-            after: sunset
-            after_offset: !input winter_wd_close_offset
-      - and:
-          - "{{ slot == 'winter_we_close' and trigger.id.startswith('early_') }}"
-          - condition: sun
-            after: sunset
-            after_offset: !input winter_we_close_offset
-      # Spätestens-Zeit erreicht und Sonnenereignis noch nicht da
-      - and:
-          - "{{ slot == 'spring_wd_open' and trigger.id.startswith('late_') }}"
-          - condition: sun
-            before: sunrise
-            before_offset: !input spring_wd_open_offset
-      - and:
-          - "{{ slot == 'spring_we_open' and trigger.id.startswith('late_') }}"
-          - condition: sun
-            before: sunrise
-            before_offset: !input spring_we_open_offset
-      - and:
-          - "{{ slot == 'spring_wd_close' and trigger.id.startswith('late_') }}"
-          - condition: sun
-            before: sunset
-            before_offset: !input spring_wd_close_offset
-      - and:
-          - "{{ slot == 'spring_we_close' and trigger.id.startswith('late_') }}"
-          - condition: sun
-            before: sunset
-            before_offset: !input spring_we_close_offset
-      - and:
-          - "{{ slot == 'summer_wd_open' and trigger.id.startswith('late_') }}"
-          - condition: sun
-            before: sunrise
-            before_offset: !input summer_wd_open_offset
-      - and:
-          - "{{ slot == 'summer_we_open' and trigger.id.startswith('late_') }}"
-          - condition: sun
-            before: sunrise
-            before_offset: !input summer_we_open_offset
-      - and:
-          - "{{ slot == 'summer_wd_close' and trigger.id.startswith('late_') }}"
-          - condition: sun
-            before: sunset
-            before_offset: !input summer_wd_close_offset
-      - and:
-          - "{{ slot == 'summer_we_close' and trigger.id.startswith('late_') }}"
-          - condition: sun
-            before: sunset
-            before_offset: !input summer_we_close_offset
-      - and:
-          - "{{ slot == 'autumn_wd_open' and trigger.id.startswith('late_') }}"
-          - condition: sun
-            before: sunrise
-            before_offset: !input autumn_wd_open_offset
-      - and:
-          - "{{ slot == 'autumn_we_open' and trigger.id.startswith('late_') }}"
-          - condition: sun
-            before: sunrise
-            before_offset: !input autumn_we_open_offset
-      - and:
-          - "{{ slot == 'autumn_wd_close' and trigger.id.startswith('late_') }}"
-          - condition: sun
-            before: sunset
-            before_offset: !input autumn_wd_close_offset
-      - and:
-          - "{{ slot == 'autumn_we_close' and trigger.id.startswith('late_') }}"
-          - condition: sun
-            before: sunset
-            before_offset: !input autumn_we_close_offset
-      - and:
-          - "{{ slot == 'winter_wd_open' and trigger.id.startswith('late_') }}"
-          - condition: sun
-            before: sunrise
-            before_offset: !input winter_wd_open_offset
-      - and:
-          - "{{ slot == 'winter_we_open' and trigger.id.startswith('late_') }}"
-          - condition: sun
-            before: sunrise
-            before_offset: !input winter_we_open_offset
-      - and:
-          - "{{ slot == 'winter_wd_close' and trigger.id.startswith('late_') }}"
-          - condition: sun
-            before: sunset
-            before_offset: !input winter_wd_close_offset
-      - and:
-          - "{{ slot == 'winter_we_close' and trigger.id.startswith('late_') }}"
-          - condition: sun
-            before: sunset
-            before_offset: !input winter_we_close_offset
 
 actions:
   - variables:
