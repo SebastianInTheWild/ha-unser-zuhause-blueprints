@@ -1,5 +1,5 @@
 blueprint:
-  name: Unser Zuhause – Rollläden nach Jahreszeit
+  name: Unser Zuhause – Rollläden
   description: >-
     Öffnet und schließt Rollläden mit eigenen Einstellungen für Frühling, Sommer,
     Herbst und Winter, getrennt nach Montag–Freitag und Samstag/Sonntag. Jeder
@@ -11,8 +11,13 @@ blueprint:
     Uhrzeit geöffnet und bei Sonnenuntergang geschlossen.
 
 
+    Mit Hausmodus: Bei „abwesend“ gehen die gewählten Rollläden zu und nichts
+    öffnet automatisch. Beim Heimkommen gehen sie wieder auf.
+
+
     Außerdem möglich: Feiertage wie Wochenende, frühestens/spätestens beim
-    Sonnenstand, Aussperrschutz für Türen und Hitzeschutz.
+    Sonnenstand, Aussperrschutz für Türen, Hitzeschutz, Push-Nachricht und
+    eigene Aktionen.
   domain: automation
   author: SebastianInTheWild
   source_url: https://github.com/SebastianInTheWild/ha-unser-zuhause-blueprints/blob/main/blueprints/automation/unser_zuhause/rolllaeden_jahreszeiten.yaml
@@ -66,6 +71,90 @@ blueprint:
           multiple: true
           filter:
             - domain: [calendar, binary_sensor, input_boolean]
+    presence:
+      name: Anwesenheit
+      icon: mdi:home-account
+      collapsed: true
+      input:
+        house_mode:
+          name: Hausmodus
+          description: >-
+            Solange er auf „abwesend“ steht, öffnet nichts automatisch. Gibt es
+            die Entität nicht, gilt immer „jemand ist zuhause“.
+          default: select.unser_zuhause_hausmodus
+          selector:
+            entity:
+              filter:
+                - domain:
+                    - select
+                    - input_select
+        home_state:
+          name: Zustand „anwesend“
+          default: anwesend
+          selector:
+            text: {}
+        away_state:
+          name: Zustand „abwesend“
+          default: abwesend
+          selector:
+            text: {}
+        away_close_target:
+          name: Bei Abwesenheit schließen
+          description: >-
+            Einzelne Rollläden, Bereiche oder Etagen. Fahren auf die Schließhöhe
+            der Jahreszeit, auch bei offener Tür.
+          default: {}
+          selector:
+            target:
+              entity:
+                domain: cover
+        home_open_target:
+          name: Beim Heimkommen öffnen (tagsüber)
+          default: {}
+          selector:
+            target:
+              entity:
+                domain: cover
+        evening_open_target:
+          name: Beim Heimkommen öffnen (abends)
+          description: Leer lassen, wenn abends nichts aufgehen soll.
+          default: {}
+          selector:
+            target:
+              entity:
+                domain: cover
+        open_until:
+          name: Tagsüber bis
+          description: Nach dieser Uhrzeit oder nach Sonnenuntergang gilt „abends“.
+          default: "20:00:00"
+          selector:
+            time: {}
+    extras:
+      name: Nachricht & eigene Aktionen
+      icon: mdi:bell
+      collapsed: true
+      input:
+        notify_persons:
+          name: Personen benachrichtigen
+          description: >-
+            Nachricht beim Weggehen und Heimkommen. Leer lassen für keine.
+            Benötigt die Integration „Unser Zuhause“.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: person
+        close_actions:
+          name: Zusätzlich beim Schließen (abwesend)
+          default: []
+          selector:
+            action: {}
+        open_actions:
+          name: Zusätzlich beim Öffnen (Heimkommen, tagsüber)
+          default: []
+          selector:
+            action: {}
     door_protection:
       name: Aussperrschutz
       icon: mdi:door-open
@@ -147,12 +236,12 @@ blueprint:
             boolean: {}
         heat_north_covers:
           name: Rollläden Nord
-          default: []
+          description: Einzelne Rollläden, Labels, Bereiche oder Etagen.
+          default: {}
           selector:
-            entity:
-              multiple: true
-              filter:
-                - domain: cover
+            target:
+              entity:
+                domain: cover
         heat_north_position:
           name: Höhe beim Hitzeschutz
           description: "Nie ganz zu, damit sich die Hitze nicht am Fenster staut."
@@ -186,12 +275,12 @@ blueprint:
             boolean: {}
         heat_east_covers:
           name: Rollläden Ost
-          default: []
+          description: Einzelne Rollläden, Labels, Bereiche oder Etagen.
+          default: {}
           selector:
-            entity:
-              multiple: true
-              filter:
-                - domain: cover
+            target:
+              entity:
+                domain: cover
         heat_east_position:
           name: Höhe beim Hitzeschutz
           description: "Nie ganz zu, damit sich die Hitze nicht am Fenster staut."
@@ -225,12 +314,12 @@ blueprint:
             boolean: {}
         heat_south_covers:
           name: Rollläden Süd
-          default: []
+          description: Einzelne Rollläden, Labels, Bereiche oder Etagen.
+          default: {}
           selector:
-            entity:
-              multiple: true
-              filter:
-                - domain: cover
+            target:
+              entity:
+                domain: cover
         heat_south_position:
           name: Höhe beim Hitzeschutz
           description: "Nie ganz zu, damit sich die Hitze nicht am Fenster staut."
@@ -264,12 +353,12 @@ blueprint:
             boolean: {}
         heat_west_covers:
           name: Rollläden West
-          default: []
+          description: Einzelne Rollläden, Labels, Bereiche oder Etagen.
+          default: {}
           selector:
-            entity:
-              multiple: true
-              filter:
-                - domain: cover
+            target:
+              entity:
+                domain: cover
         heat_west_position:
           name: Höhe beim Hitzeschutz
           description: "Nie ganz zu, damit sich die Hitze nicht am Fenster staut."
@@ -1095,6 +1184,14 @@ trigger_variables:
 
 variables:
   season_entity: !input season_entity
+  house_mode: !input house_mode
+  away_state: !input away_state
+  away: "{{ is_state(house_mode, away_state) }}"
+  away_close_target: !input away_close_target
+  home_open_target: !input home_open_target
+  evening_open_target: !input evening_open_target
+  open_until: !input open_until
+  notify_persons: !input notify_persons
   cover_target: !input covers
   exclude_open: !input exclude_open
   exclude_close: !input exclude_close
@@ -1103,7 +1200,7 @@ variables:
   heat_sensor: !input heat_sensor
   heat_threshold: !input heat_threshold
   north_azimuth: !input north_azimuth
-  zones:
+  zone_inputs:
     - active: !input heat_north_enabled
       covers: !input heat_north_covers
       position: !input heat_north_position
@@ -1128,6 +1225,34 @@ variables:
       azimuth_from: "{{ (north_azimuth + 210) % 360 }}"
       azimuth_to: "{{ (north_azimuth + 300) % 360 }}"
       elevation: !input heat_west_elevation
+  # Labels, Bereiche, Etagen und Geräte je Himmelsrichtung in Rollläden auflösen.
+  zones: >-
+    {% macro as_list(v) %}{{ ([v] if v is string else v or []) | to_json }}{% endmacro %}
+    {% set out = namespace(zones=[]) %}
+    {% for z in zone_inputs %}
+      {% set t = z.covers or {} %}
+      {% set ns = namespace(
+           areas=as_list(t.area_id | default([])) | from_json,
+           devices=as_list(t.device_id | default([])) | from_json,
+           entities=as_list(t.entity_id | default([])) | from_json) %}
+      {% for floor in as_list(t.floor_id | default([])) | from_json %}
+        {% set ns.areas = ns.areas + floor_areas(floor) %}
+      {% endfor %}
+      {% for label in as_list(t.label_id | default([])) | from_json %}
+        {% set ns.areas = ns.areas + label_areas(label) %}
+        {% set ns.devices = ns.devices + label_devices(label) %}
+        {% set ns.entities = ns.entities + label_entities(label) %}
+      {% endfor %}
+      {% for area in ns.areas %}
+        {% set ns.entities = ns.entities + area_entities(area) %}
+      {% endfor %}
+      {% for device in ns.devices %}
+        {% set ns.entities = ns.entities + device_entities(device) %}
+      {% endfor %}
+      {% set out.zones = out.zones + [dict(z,
+           covers=ns.entities | select('match', 'cover\.') | unique | list)] %}
+    {% endfor %}
+    {{ out.zones }}
   positions:
     spring_open: !input spring_position_open
     spring_close: !input spring_position_close
@@ -1239,6 +1364,20 @@ variables:
     {{ ns.map }}
 
 triggers:
+  - trigger: state
+    id: away
+    entity_id: !input house_mode
+    to: !input away_state
+    not_from:
+      - unavailable
+      - unknown
+  - trigger: state
+    id: home
+    entity_id: !input house_mode
+    to: !input home_state
+    not_from:
+      - unavailable
+      - unknown
   - trigger: time
     id: spring_wd_open
     at: !input spring_wd_open_time
@@ -1602,7 +1741,7 @@ conditions:
   - alias: Trigger ist jetzt dran
     condition: or
     conditions:
-      - "{{ trigger.id | default('', true) in ['heat_start', 'heat_end'] }}"
+      - "{{ trigger.id | default('', true) in ['heat_start', 'heat_end', 'away', 'home'] }}"
       - "{{ slot != '' and trigger.platform == 'time' and trigger.id == slot }}"
       # Sonnenstand innerhalb der Grenzen
       - and:
@@ -1775,10 +1914,17 @@ conditions:
 
 actions:
   - variables:
+      daytime: >-
+        {{ is_state('sun.sun', 'above_horizon')
+           and now().strftime('%H:%M:%S') < open_until }}
+  - variables:
       # Ziel (Entitäten, Geräte, Bereiche, Etagen, Labels) in Rollläden auflösen.
       covers: >-
         {% macro as_list(v) %}{{ ([v] if v is string else v or []) | to_json }}{% endmacro %}
-        {% set t = cover_target %}
+        {% set t = away_close_target if trigger.id == 'away'
+             else (home_open_target if daytime else evening_open_target) if trigger.id == 'home'
+             else cover_target %}
+        {% set t = t or {} %}
         {% set labels = as_list(t.label_id | default([])) | from_json %}
         {% set ns = namespace(
              areas=as_list(t.area_id | default([])) | from_json,
@@ -1805,14 +1951,25 @@ actions:
       plan: >-
         {% set ns = namespace(plan=[]) %}
         {% set season = states(season_entity) %}
-        {% if trigger.id == 'heat_start' %}
+        {% if trigger.id == 'away' %}
+          {% set pos = positions.get(season ~ '_close', 0) %}
+          {% for c in covers if state_attr(c, 'current_position') | int(100) > pos %}
+            {% set ns.plan = ns.plan + [{'c': c, 'p': pos}] %}
+          {% endfor %}
+        {% elif trigger.id == 'home' %}
+          {% for c in covers %}
+            {% set ns.plan = ns.plan + [{'c': c,
+                 'p': hot.get(c, positions.get(season ~ '_open', 100))}] %}
+          {% endfor %}
+        {% elif trigger.id == 'heat_start' %}
           {% for c, pos in hot.items() if c not in exclude_close %}
             {% if state_attr(c, 'current_position') | int(0) > pos + 3 %}
               {% set ns.plan = ns.plan + [{'c': c, 'p': pos}] %}
             {% endif %}
           {% endfor %}
         {% elif trigger.id == 'heat_end' %}
-          {% if state_attr('sun.sun', 'elevation') > 0 and season ~ '_open' in positions %}
+          {% if not away and state_attr('sun.sun', 'elevation') > 0
+                and season ~ '_open' in positions %}
             {% for z in zones if z.active
                  and (positions[season ~ '_close'] - z.position) | abs > 3 %}
               {% for c in z.covers if c not in keep and c not in exclude_open
@@ -1826,7 +1983,8 @@ actions:
         {% else %}
           {% set p = slot.split('_') %}
           {% set skip = exclude_open if p[2] == 'open' else exclude_close %}
-          {% for c in covers | reject('in', skip) %}
+          {# abwesend: schließen ja, öffnen nein #}
+          {% for c in covers | reject('in', skip) if not (away and p[2] == 'open') %}
             {% set ns.plan = ns.plan + [{'c': c,
                  'p': hot[c] if p[2] == 'open' and c in hot
                       else positions[p[0] ~ '_' ~ p[2]]}] %}
@@ -1835,12 +1993,14 @@ actions:
         {{ ns.plan }}
   - variables:
       # Aussperrschutz: nicht nach unten, solange die Tür offen ist.
+      # Nicht bei „abwesend“: Dann ist laut Handy niemand da.
       moves: >-
         {% set ns = namespace(moves=[]) %}
         {% for m in plan %}
           {% set open_contacts = doors | selectattr('cover', 'eq', m.c)
                | map(attribute='contact') | reject('is_state', 'off') | list %}
-          {% if not (open_contacts and m.p < state_attr(m.c, 'current_position') | int(100)) %}
+          {% if trigger.id == 'away'
+                or not (open_contacts and m.p < state_attr(m.c, 'current_position') | int(100)) %}
             {% set ns.moves = ns.moves + [m] %}
           {% endif %}
         {% endfor %}
@@ -1872,3 +2032,29 @@ actions:
                 entity_id: "{{ group }}"
               data:
                 position: "{{ repeat.item }}"
+
+  # Weggehen und Heimkommen: eigene Aktionen und Nachricht
+  - if:
+      - "{{ trigger.id | default('', true) in ['away', 'home'] and covers | count > 0 }}"
+    then:
+      - choose:
+          - conditions:
+              - "{{ trigger.id == 'away' }}"
+            sequence: !input close_actions
+          - conditions:
+              - "{{ daytime }}"
+            sequence: !input open_actions
+      - if:
+          - "{{ notify_persons | count > 0 }}"
+        then:
+          - action: unser_zuhause.notify
+            data:
+              persons: "{{ notify_persons }}"
+              title: 🪟 Rollläden
+              message: >-
+                {% if trigger.id == 'away' %}Die Rollläden wurden geschlossen – niemand ist zuhause.
+                {% elif daytime %}Die Rollläden wurden geöffnet – willkommen zuhause.
+                {% else %}Es ist schon spät – nur die Rollläden für abends wurden geöffnet.{% endif %}
+              data:
+                group: rolllaeden
+                tag: uz-rolllaeden
