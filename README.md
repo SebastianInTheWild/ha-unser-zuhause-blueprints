@@ -153,14 +153,24 @@ beim Start der Fahrt: Wird die Tür während der Fahrt geöffnet, stoppt der Rol
 
 #### Hitzeschutz
 
-Ist es wärmer als die eingestellte Temperatur und steht die Sonne im gewählten Bereich, fahren die gewählten
-Rollläden auf die Hitzeschutz-Höhe (mindestens 10 %, nie ganz zu). Verlässt die Sonne den Bereich oder wird es 2 Grad
-kühler, fahren sie wieder auf die Öffnungshöhe der Jahreszeit.
+Außentemperatur-Sensor und Temperaturgrenze gelten für alle Himmelsrichtungen. Nord, Ost, Süd und West werden einzeln
+ein- und ausgeschaltet und haben je eigene Rollläden, Höhe (mindestens 10 %, nie ganz zu), Sonnenbereich und
+Mindesthöhe der Sonne. Standard ist alles aus.
 
+| Seite | Sonne ab – bis | Mindesthöhe der Sonne |
+| --- | --- | --- |
+| Nord | 270° – 90° (über Norden) | 5° |
+| Ost | 60° – 150° | 10° |
+| Süd | 120° – 240° | 15° |
+| West | 210° – 300° | 10° |
+
+Ist es wärmer als die Grenze und steht die Sonne im Bereich einer aktiven Seite, fahren deren Rollläden herunter.
+Verlässt die Sonne den Bereich oder wird es 2 Grad kühler, fahren sie wieder auf die Öffnungshöhe der Jahreszeit.
+
+- Eine Nordseite bekommt nur im Sommer früh morgens und abends direkte Sonne.
+- Ein Eckzimmer darf bei zwei Seiten stehen. Es bleibt unten, solange eine davon Sonne hat.
 - Geschlossene Rollläden bleiben zu; von Hand verstellte werden nicht wieder hochgefahren.
 - Liegt die Schließhöhe der Jahreszeit nahe der Hitzeschutz-Höhe (±3 %), wird nicht wieder hochgefahren.
-- Es gibt einen Himmelsrichtungs-Bereich pro Automation. Für eine zweite Hausseite eine zweite Automation anlegen,
-  mit anderen Rollläden.
 
 #### Verpasste Zeitpunkte
 
