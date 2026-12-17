@@ -153,11 +153,14 @@ beim Start der Fahrt: Wird die Tür während der Fahrt geöffnet, stoppt der Rol
 
 #### Hitzeschutz
 
-Außentemperatur-Sensor und Temperaturgrenze gelten für alle Himmelsrichtungen. Nord, Ost, Süd und West werden einzeln
-ein- und ausgeschaltet und haben je eigene Rollläden, Höhe (mindestens 10 %, nie ganz zu), Sonnenbereich und
+Außentemperatur-Sensor, Temperaturgrenze und **Ausrichtung Norden** gelten für alle Himmelsrichtungen. Nord, Ost, Süd
+und West werden einzeln ein- und ausgeschaltet und haben je eigene Rollläden, Höhe (mindestens 10 %, nie ganz zu) und
 Mindesthöhe der Sonne. Standard ist alles aus.
 
-| Seite | Sonne ab – bis | Mindesthöhe der Sonne |
+Bei Ausrichtung Norden trägst du die Kompassrichtung ein, in die die Nordseite des Hauses zeigt. Die Sonnenbereiche
+aller Seiten drehen sich mit:
+
+| Seite | Sonne ab – bis (bei 0°) | Mindesthöhe der Sonne |
 | --- | --- | --- |
 | Nord | 270° – 90° (über Norden) | 5° |
 | Ost | 60° – 150° | 10° |

@@ -111,6 +111,19 @@ blueprint:
               filter:
                 - domain: sensor
                   device_class: temperature
+        north_azimuth:
+          name: Ausrichtung Norden
+          description: >-
+            Kompassrichtung, in die die Nordseite des Hauses zeigt (0° = genau
+            Norden, 20° = leicht nach Osten gedreht, 340° = leicht nach Westen).
+            Ost, Süd und West werden daraus berechnet.
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 359
+              unit_of_measurement: "°"
+              mode: slider
         heat_threshold:
           name: Ab Temperatur
           description: Beendet wird 2 Grad darunter.
@@ -149,26 +162,6 @@ blueprint:
               min: 10
               max: 90
               unit_of_measurement: "%"
-              mode: slider
-        heat_north_azimuth_from:
-          name: Sonne ab Himmelsrichtung
-          description: 0° = Nord, 90° = Ost, 180° = Süd, 270° = West.
-          default: 270
-          selector:
-            number:
-              min: 0
-              max: 360
-              unit_of_measurement: "°"
-              mode: slider
-        heat_north_azimuth_to:
-          name: Sonne bis Himmelsrichtung
-          description: "Ist der Wert kleiner als „ab“, geht der Bereich über Norden."
-          default: 90
-          selector:
-            number:
-              min: 0
-              max: 360
-              unit_of_measurement: "°"
               mode: slider
         heat_north_elevation:
           name: Mindesthöhe der Sonne
@@ -209,26 +202,6 @@ blueprint:
               max: 90
               unit_of_measurement: "%"
               mode: slider
-        heat_east_azimuth_from:
-          name: Sonne ab Himmelsrichtung
-          description: 0° = Nord, 90° = Ost, 180° = Süd, 270° = West.
-          default: 60
-          selector:
-            number:
-              min: 0
-              max: 360
-              unit_of_measurement: "°"
-              mode: slider
-        heat_east_azimuth_to:
-          name: Sonne bis Himmelsrichtung
-          description: "Ist der Wert kleiner als „ab“, geht der Bereich über Norden."
-          default: 150
-          selector:
-            number:
-              min: 0
-              max: 360
-              unit_of_measurement: "°"
-              mode: slider
         heat_east_elevation:
           name: Mindesthöhe der Sonne
           description: Höhe über dem Horizont.
@@ -268,26 +241,6 @@ blueprint:
               max: 90
               unit_of_measurement: "%"
               mode: slider
-        heat_south_azimuth_from:
-          name: Sonne ab Himmelsrichtung
-          description: 0° = Nord, 90° = Ost, 180° = Süd, 270° = West.
-          default: 120
-          selector:
-            number:
-              min: 0
-              max: 360
-              unit_of_measurement: "°"
-              mode: slider
-        heat_south_azimuth_to:
-          name: Sonne bis Himmelsrichtung
-          description: "Ist der Wert kleiner als „ab“, geht der Bereich über Norden."
-          default: 240
-          selector:
-            number:
-              min: 0
-              max: 360
-              unit_of_measurement: "°"
-              mode: slider
         heat_south_elevation:
           name: Mindesthöhe der Sonne
           description: Höhe über dem Horizont.
@@ -326,26 +279,6 @@ blueprint:
               min: 10
               max: 90
               unit_of_measurement: "%"
-              mode: slider
-        heat_west_azimuth_from:
-          name: Sonne ab Himmelsrichtung
-          description: 0° = Nord, 90° = Ost, 180° = Süd, 270° = West.
-          default: 210
-          selector:
-            number:
-              min: 0
-              max: 360
-              unit_of_measurement: "°"
-              mode: slider
-        heat_west_azimuth_to:
-          name: Sonne bis Himmelsrichtung
-          description: "Ist der Wert kleiner als „ab“, geht der Bereich über Norden."
-          default: 300
-          selector:
-            number:
-              min: 0
-              max: 360
-              unit_of_measurement: "°"
               mode: slider
         heat_west_elevation:
           name: Mindesthöhe der Sonne
@@ -1136,25 +1069,26 @@ trigger_variables:
   winter_wd_close_late: !input winter_wd_close_late
   winter_we_close_early: !input winter_we_close_early
   winter_we_close_late: !input winter_we_close_late
+  north_azimuth: !input north_azimuth
   heat_north_enabled: !input heat_north_enabled
   heat_north_covers: !input heat_north_covers
-  heat_north_azimuth_from: !input heat_north_azimuth_from
-  heat_north_azimuth_to: !input heat_north_azimuth_to
+  heat_north_azimuth_from: "{{ (north_azimuth + 270) % 360 }}"
+  heat_north_azimuth_to: "{{ (north_azimuth + 90) % 360 }}"
   heat_north_elevation: !input heat_north_elevation
   heat_east_enabled: !input heat_east_enabled
   heat_east_covers: !input heat_east_covers
-  heat_east_azimuth_from: !input heat_east_azimuth_from
-  heat_east_azimuth_to: !input heat_east_azimuth_to
+  heat_east_azimuth_from: "{{ (north_azimuth + 60) % 360 }}"
+  heat_east_azimuth_to: "{{ (north_azimuth + 150) % 360 }}"
   heat_east_elevation: !input heat_east_elevation
   heat_south_enabled: !input heat_south_enabled
   heat_south_covers: !input heat_south_covers
-  heat_south_azimuth_from: !input heat_south_azimuth_from
-  heat_south_azimuth_to: !input heat_south_azimuth_to
+  heat_south_azimuth_from: "{{ (north_azimuth + 120) % 360 }}"
+  heat_south_azimuth_to: "{{ (north_azimuth + 240) % 360 }}"
   heat_south_elevation: !input heat_south_elevation
   heat_west_enabled: !input heat_west_enabled
   heat_west_covers: !input heat_west_covers
-  heat_west_azimuth_from: !input heat_west_azimuth_from
-  heat_west_azimuth_to: !input heat_west_azimuth_to
+  heat_west_azimuth_from: "{{ (north_azimuth + 210) % 360 }}"
+  heat_west_azimuth_to: "{{ (north_azimuth + 300) % 360 }}"
   heat_west_elevation: !input heat_west_elevation
   heat_sensor: !input heat_sensor
   heat_threshold: !input heat_threshold
@@ -1168,30 +1102,31 @@ variables:
   doors: !input doors
   heat_sensor: !input heat_sensor
   heat_threshold: !input heat_threshold
+  north_azimuth: !input north_azimuth
   zones:
     - active: !input heat_north_enabled
       covers: !input heat_north_covers
       position: !input heat_north_position
-      azimuth_from: !input heat_north_azimuth_from
-      azimuth_to: !input heat_north_azimuth_to
+      azimuth_from: "{{ (north_azimuth + 270) % 360 }}"
+      azimuth_to: "{{ (north_azimuth + 90) % 360 }}"
       elevation: !input heat_north_elevation
     - active: !input heat_east_enabled
       covers: !input heat_east_covers
       position: !input heat_east_position
-      azimuth_from: !input heat_east_azimuth_from
-      azimuth_to: !input heat_east_azimuth_to
+      azimuth_from: "{{ (north_azimuth + 60) % 360 }}"
+      azimuth_to: "{{ (north_azimuth + 150) % 360 }}"
       elevation: !input heat_east_elevation
     - active: !input heat_south_enabled
       covers: !input heat_south_covers
       position: !input heat_south_position
-      azimuth_from: !input heat_south_azimuth_from
-      azimuth_to: !input heat_south_azimuth_to
+      azimuth_from: "{{ (north_azimuth + 120) % 360 }}"
+      azimuth_to: "{{ (north_azimuth + 240) % 360 }}"
       elevation: !input heat_south_elevation
     - active: !input heat_west_enabled
       covers: !input heat_west_covers
       position: !input heat_west_position
-      azimuth_from: !input heat_west_azimuth_from
-      azimuth_to: !input heat_west_azimuth_to
+      azimuth_from: "{{ (north_azimuth + 210) % 360 }}"
+      azimuth_to: "{{ (north_azimuth + 300) % 360 }}"
       elevation: !input heat_west_elevation
   positions:
     spring_open: !input spring_position_open
