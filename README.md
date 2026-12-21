@@ -16,8 +16,7 @@ Personen auswählen, fertig.
 | **Abwesenheits-Check** | Wechselt der Hausmodus auf „Abwesend“: Push mit allem, was noch offen ist oder läuft (Fenster & Türen, Lichter, Musik, Geräte) – mit Knopf „Lichter & Musik aus“. | [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSebastianInTheWild%2Fha-unser-zuhause-blueprints%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Funser_zuhause%2Fabwesenheits_check.yaml) |
 | **Kamera-Modus** | Stellt Kameras/Alarmanlagen nach Hausmodus und Uhrzeit auf Abwesend, Zuhause oder Nacht – einzelne erst, wenn z. B. der Fernseher aus ist. Optional Push, wenn sich ein Modus geändert hat. | [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSebastianInTheWild%2Fha-unser-zuhause-blueprints%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Funser_zuhause%2Fkamera_modus.yaml) |
 | **Hausmodus** | Setzt den Hausmodus auf „anwesend“, sobald jemand heimkommt, und auf „abwesend“, wenn alle weg sind. Optional mit Pause-Schalter, der sich selbst wieder abschaltet. | [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSebastianInTheWild%2Fha-unser-zuhause-blueprints%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Funser_zuhause%2Fhausmodus.yaml) |
-| **Rollläden nach Hausmodus** | Schließt die Rollläden, wenn der Hausmodus auf „abwesend“ geht, und öffnet sie beim Heimkommen – tagsüber alle gewählten, abends nur ausgewählte. | [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSebastianInTheWild%2Fha-unser-zuhause-blueprints%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Funser_zuhause%2Frolllaeden.yaml) |
-| **Rollläden** | Öffnet und schließt Rollläden je Jahreszeit, getrennt nach Mo–Fr und Sa/So, nach Uhrzeit oder Sonnenstand, mit Hausmodus (abwesend/heimkommen), Aussperr- und Hitzeschutz. | [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSebastianInTheWild%2Fha-unser-zuhause-blueprints%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Funser_zuhause%2Frolllaeden_jahreszeiten.yaml) |
+| **Rollläden** | Öffnet und schließt Rollläden je Jahreszeit, getrennt nach Mo–Fr und Sa/So, nach Uhrzeit oder Sonnenstand, mit Hausmodus (abwesend/heimkommen), Aussperr- und Hitzeschutz. | [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSebastianInTheWild%2Fha-unser-zuhause-blueprints%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Funser_zuhause%2Frolllaeden.yaml) |
 | **Licht nach Zeitplan** | Lichter an bei Sonnenuntergang und/oder zur Uhrzeit, aus zur Uhrzeit und/oder bei Sonnenaufgang – mit Helligkeit, Farbtemperatur, Einblenden und Bedingung. | [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSebastianInTheWild%2Fha-unser-zuhause-blueprints%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Funser_zuhause%2Flicht_zeitplan.yaml) |
 | **Person kommt/geht** | Push, wenn jemand nach Hause kommt oder geht (mit Zone, z. B. „📍 Arbeit“). | [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSebastianInTheWild%2Fha-unser-zuhause-blueprints%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Funser_zuhause%2Fkommt_geht.yaml) |
 | **Wake on LAN** | Push nach dem Wake-on-LAN-Knopf: war schon an, ist jetzt online oder nach der Wartezeit noch nicht erreichbar. | [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSebastianInTheWild%2Fha-unser-zuhause-blueprints%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Funser_zuhause%2Fwake_on_lan.yaml) |
@@ -35,8 +34,7 @@ Personen auswählen, fertig.
   der offenen bzw. eingeschalteten Entitäten führen (wie Gruppen).
 - **Kamera-Modus:** eine Alarm-Zentrale (`alarm_control_panel`), z. B. Eufy (Entität „Security mode“), Alarmo
   oder Ring. Die Integration Unser Zuhause braucht es nur für die Nachricht und den Hausmodus.
-- **Hausmodus, Rollläden:** der Hausmodus der Integration Unser Zuhause (oder ein eigenes `input_select`).
-  „Rollläden nach Hausmodus“ braucht Home Assistant 2025.4 oder neuer.
+- **Hausmodus:** der Hausmodus der Integration Unser Zuhause (oder ein eigenes `input_select`).
 - **Rollläden:** Home Assistant 2026.8 oder neuer (getestet mit 2026.12) und die Integration
   [Jahreszeit](https://www.home-assistant.io/integrations/season/). Die Integration Unser Zuhause braucht es nur für Hausmodus und Push-Nachricht.
 - **Wake on LAN:** ein Wake-on-LAN-Knopf (Integration *Wake on LAN*) und ein Online-Status – Geräte-Tracker
@@ -109,17 +107,6 @@ Speicher: 😴 Nacht
 Wer in einer anderen Zone ist (z. B. Arbeit), zählt als weg. Beim Start von Home Assistant und am Ende einer
 Pause wird der Hausmodus neu berechnet.
 
-### Rollläden nach Hausmodus – Einstellungen
-
-| Feld | Standard |
-| --- | --- |
-| Bei Abwesenheit schließen | – (Pflicht; Rollläden, Bereiche oder Etagen) |
-| Beim Heimkommen öffnen (tagsüber) | – (Pflicht) |
-| Beim Heimkommen öffnen (abends) | leer |
-| Tagsüber bis | 20:00 (und zwischen Sonnenaufgang und Sonnenuntergang) |
-| Personen benachrichtigen | leer = keine Nachricht |
-| Zusätzlich beim Schließen / Öffnen | leer – z. B. einen Status-Helfer setzen |
-
 ### Rollläden – Jahreszeit und Anwesenheit
 
 Oben werden die Rollläden gewählt (einzeln oder per Bereich, Etage, Label). Eine Rollladen-Gruppe zählt als ein
@@ -174,8 +161,8 @@ beim Start der Fahrt: Wird die Tür während der Fahrt geöffnet, stoppt der Rol
   Hitzeschutz laufen weiter.
 - Beim **Heimkommen** öffnen tagsüber alle außer „Nie automatisch öffnen“, abends nur die dafür gewählten, bei
   Hitze nur auf die Hitzeschutz-Höhe.
-- Wer diesen Blueprint nutzt, braucht „Rollläden nach Hausmodus“ nicht mehr. Die alte Automation deaktivieren,
-  sonst fahren beide.
+- Wer noch den früheren Blueprint „Rollläden nach Hausmodus“ nutzt, deaktiviert dessen Automation, sonst fahren
+  beide.
 
 #### Hitzeschutz
 
