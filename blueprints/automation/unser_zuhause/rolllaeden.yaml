@@ -827,12 +827,12 @@ blueprint:
               filter:
                 - domain: person
         close_actions:
-          name: Zusätzlich beim Schließen (abwesend)
+          name: Zusätzlich beim Schließen (abwesend und Zeitplan)
           default: []
           selector:
             action: {}
         open_actions:
-          name: Zusätzlich beim Öffnen (Heimkommen, tagsüber)
+          name: Zusätzlich beim Öffnen (Heimkommen tagsüber und Zeitplan)
           default: []
           selector:
             action: {}
@@ -1511,8 +1511,10 @@ actions:
         {% else %}
           {% set p = slot.split('_') %}
           {% set skip = exclude_open if p[2] == 'open' else exclude_close %}
-          {# abwesend: schließen ja, öffnen nein #}
-          {% for c in covers | reject('in', skip) if not (away and p[2] == 'open') %}
+          {# abwesend: schließen ja, öffnen nein. Schließen fährt nie höher. #}
+          {% for c in covers | reject('in', skip) if not (away and p[2] == 'open')
+               and (p[2] == 'open'
+                    or state_attr(c, 'current_position') | int(100) > positions[p[0] ~ '_close']) %}
             {% set ns.plan = ns.plan + [{'c': c,
                  'p': hot[c] if p[2] == 'open' and c in hot
                       else positions[p[0] ~ '_' ~ p[2]]}] %}
@@ -1561,17 +1563,24 @@ actions:
               data:
                 position: "{{ repeat.item }}"
 
-  # Weggehen und Heimkommen: eigene Aktionen und Nachricht
+  # Eigene Aktionen: beim Weggehen, beim Heimkommen am Tag und nach Zeitplan
   - if:
-      - "{{ trigger.id | default('', true) in ['away', 'home'] and covers | count > 0 }}"
+      - "{{ covers | count > 0 }}"
     then:
       - choose:
           - conditions:
-              - "{{ trigger.id == 'away' }}"
+              - "{{ trigger.id | default('', true) in ['away', 'close'] }}"
             sequence: !input close_actions
           - conditions:
-              - "{{ daytime }}"
+              - >-
+                {{ (trigger.id | default('', true) == 'home' and daytime)
+                   or (trigger.id | default('', true) == 'open' and not away) }}
             sequence: !input open_actions
+
+  # Nachricht nur beim Weggehen und Heimkommen
+  - if:
+      - "{{ trigger.id | default('', true) in ['away', 'home'] and covers | count > 0 }}"
+    then:
       - if:
           - "{{ notify_persons | count > 0 }}"
         then:

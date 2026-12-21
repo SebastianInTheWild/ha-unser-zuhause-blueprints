@@ -157,6 +157,9 @@ beim Start der Fahrt: Wird die Tür während der Fahrt geöffnet, stoppt der Rol
 
 - Bei **abwesend** fahren die Rollläden aus den Grundeinstellungen auf die Schließhöhe der Jahreszeit, ohne
   Aussperrschutz. Ausgenommen sind die unter „Nie automatisch schließen“.
+- Schließen nach Zeitplan fährt nie höher: Wer schon tiefer steht, bleibt so.
+- Die eigenen Aktionen laufen auch nach Zeitplan (z. B. für einen Status-Helfer), beim Öffnen nur, wenn jemand
+  zuhause ist. Eine Nachricht gibt es nur beim Weggehen und Heimkommen.
 - Solange niemand zuhause ist, öffnet nichts automatisch (Zeitplan und Ende des Hitzeschutzes). Schließen und
   Hitzeschutz laufen weiter.
 - Beim **Heimkommen** öffnen tagsüber alle außer „Nie automatisch öffnen“, abends nur die dafür gewählten, bei
