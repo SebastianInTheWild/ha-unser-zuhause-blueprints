@@ -792,6 +792,16 @@ blueprint:
           default: abwesend
           selector:
             text: {}
+        away_position:
+          name: Höhe bei abwesend
+          description: 0 % = ganz zu.
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 100
+              unit_of_measurement: "%"
+              mode: slider
         evening_open_target:
           name: Am Abend beim Heimkommen öffnen
           description: >-
@@ -1125,6 +1135,7 @@ variables:
   away: "{{ is_state(house_mode, away_state) }}"
   evening_open_target: !input evening_open_target
   open_until: !input open_until
+  away_position: !input away_position
   notify_persons: !input notify_persons
   cover_target: !input covers
   exclude_open: !input exclude_open
@@ -1479,10 +1490,9 @@ actions:
         {% set ns = namespace(plan=[]) %}
         {% set season = states(season_entity) %}
         {% if trigger.id == 'away' %}
-          {% set pos = positions.get(season ~ '_close', 0) %}
           {% for c in covers | reject('in', exclude_close)
-               if state_attr(c, 'current_position') | int(100) > pos %}
-            {% set ns.plan = ns.plan + [{'c': c, 'p': pos}] %}
+               if state_attr(c, 'current_position') | int(100) > away_position %}
+            {% set ns.plan = ns.plan + [{'c': c, 'p': away_position}] %}
           {% endfor %}
         {% elif trigger.id == 'home' %}
           {% for c in covers | reject('in', exclude_open) %}

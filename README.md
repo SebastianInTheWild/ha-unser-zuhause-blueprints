@@ -151,11 +151,12 @@ beim Start der Fahrt: Wird die Tür während der Fahrt geöffnet, stoppt der Rol
 | Feld | Standard |
 | --- | --- |
 | Hausmodus / Zustände | `select.unser_zuhause_hausmodus` / `anwesend` / `abwesend` |
+| Höhe bei abwesend | 0 % (ganz zu) |
 | Am Abend beim Heimkommen öffnen | leer |
 | Tagsüber bis | 20:00 (und zwischen Sonnenaufgang und Sonnenuntergang) |
 | Personen benachrichtigen / eigene Aktionen | leer |
 
-- Bei **abwesend** fahren die Rollläden aus den Grundeinstellungen auf die Schließhöhe der Jahreszeit, ohne
+- Bei **abwesend** fahren die Rollläden aus den Grundeinstellungen auf die „Höhe bei abwesend“, ohne
   Aussperrschutz. Ausgenommen sind die unter „Nie automatisch schließen“.
 - Schließen nach Zeitplan fährt nie höher: Wer schon tiefer steht, bleibt so.
 - Die eigenen Aktionen laufen auch nach Zeitplan (z. B. für einen Status-Helfer), beim Öffnen nur, wenn jemand
