@@ -1117,7 +1117,7 @@ trigger_variables:
 
 variables:
   # Sensor „Rollladen-Einstellungen“ der Integration Unser Zuhause, falls vorhanden
-  uz: "{{ (integration_entities('unser_zuhause') | select('is_state_attr', 'uz_type', 'shutters') | list + ['sensor.none']) | first }}"
+  uz: "{{ (integration_entities('unser_zuhause') | select('is_state_attr', 'uz_type', 'shutters') | list) | first | default('', true) }}"
   season_input: !input season_entity
   season_entity: "{{ season_input or state_attr(uz, 'season_entity') or 'sensor.season' }}"
   house_mode: !input house_mode
@@ -1252,7 +1252,7 @@ triggers:
   - trigger: template
     id: open
     value_template: >-
-      {% set uz = (integration_entities('unser_zuhause') | select('is_state_attr', 'uz_type', 'shutters') | list + ['sensor.none']) | first %}
+      {% set uz = (integration_entities('unser_zuhause') | select('is_state_attr', 'uz_type', 'shutters') | list) | first | default('', true) %}
       {% set season_e = season_input or state_attr(uz, 'season_entity') or 'sensor.season' %}
       {% set day = 'we' if now().isoweekday() > 5
            or (holidays_input or state_attr(uz, 'holidays') or [])
@@ -1297,7 +1297,7 @@ triggers:
   - trigger: template
     id: close
     value_template: >-
-      {% set uz = (integration_entities('unser_zuhause') | select('is_state_attr', 'uz_type', 'shutters') | list + ['sensor.none']) | first %}
+      {% set uz = (integration_entities('unser_zuhause') | select('is_state_attr', 'uz_type', 'shutters') | list) | first | default('', true) %}
       {% set season_e = season_input or state_attr(uz, 'season_entity') or 'sensor.season' %}
       {% set day = 'we' if now().isoweekday() > 5
            or (holidays_input or state_attr(uz, 'holidays') or [])
