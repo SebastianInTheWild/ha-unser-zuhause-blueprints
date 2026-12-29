@@ -18,6 +18,7 @@ Personen auswählen, fertig.
 | **Hausmodus** | Setzt den Hausmodus auf „anwesend“, sobald jemand heimkommt, und auf „abwesend“, wenn alle weg sind. Optional mit Pause-Schalter, der sich selbst wieder abschaltet. | [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSebastianInTheWild%2Fha-unser-zuhause-blueprints%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Funser_zuhause%2Fhausmodus.yaml) |
 | **Rollläden** | Öffnet und schließt Rollläden je Jahreszeit, getrennt nach Mo–Fr und Sa/So, nach Uhrzeit oder Sonnenstand, mit Hausmodus (abwesend/heimkommen), Aussperr- und Hitzeschutz. | [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSebastianInTheWild%2Fha-unser-zuhause-blueprints%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Funser_zuhause%2Frolllaeden.yaml) |
 | **Licht nach Zeitplan** | Lichter an bei Sonnenuntergang und/oder zur Uhrzeit, aus zur Uhrzeit und/oder bei Sonnenaufgang – mit Helligkeit, Farbtemperatur, Einblenden und Bedingung. | [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSebastianInTheWild%2Fha-unser-zuhause-blueprints%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Funser_zuhause%2Flicht_zeitplan.yaml) |
+| **Lüften fertig** | Sprachausgabe und Push, wenn der CO₂-Wert (oder ein anderer Messwert) eines Raums unter die Grenze fällt. | [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSebastianInTheWild%2Fha-unser-zuhause-blueprints%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Funser_zuhause%2Flueften_fertig.yaml) |
 | **Person kommt/geht** | Push, wenn jemand nach Hause kommt oder geht (mit Zone, z. B. „📍 Arbeit“). | [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSebastianInTheWild%2Fha-unser-zuhause-blueprints%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Funser_zuhause%2Fkommt_geht.yaml) |
 | **Wake on LAN** | Push nach dem Wake-on-LAN-Knopf: war schon an, ist jetzt online oder nach der Wartezeit noch nicht erreichbar. | [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSebastianInTheWild%2Fha-unser-zuhause-blueprints%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Funser_zuhause%2Fwake_on_lan.yaml) |
 
@@ -37,6 +38,7 @@ Personen auswählen, fertig.
 - **Hausmodus:** der Hausmodus der Integration Unser Zuhause (oder ein eigenes `input_select`).
 - **Rollläden:** Home Assistant 2026.8 oder neuer (getestet mit 2026.12) und die Integration
   [Jahreszeit](https://www.home-assistant.io/integrations/season/). Die Integration Unser Zuhause braucht es nur für Hausmodus und Push-Nachricht.
+- **Lüften fertig:** ein Messwert je Raum (z. B. CO₂) und eine Sprachausgabe (*TTS*, z. B. Piper) mit Lautsprecher.
 - **Wake on LAN:** ein Wake-on-LAN-Knopf (Integration *Wake on LAN*) und ein Online-Status – Geräte-Tracker
   (z. B. UniFi, FRITZ!Box) oder Binärsensor (z. B. *Ping*).
 
@@ -208,6 +210,19 @@ Ein verpasster Zeitpunkt (z. B. während eines Neustarts) wird nicht nachgeholt.
 | Sanft einblenden | 0 s – sonst ab 1 % in dieser Zeit hoch |
 
 Für mehrere Lampen mit unterschiedlichen Zeiten einfach mehrere Automationen aus dem Blueprint anlegen.
+
+### Lüften fertig – Einstellungen
+
+| Feld | Standard |
+| --- | --- |
+| Sensoren der Räume | – (Pflicht; der Raumname kommt aus dem Bereich des Sensors) |
+| Lüften fertig unter / mindestens so lange | 450 / 0 (sofort) |
+| Stimme (TTS) / Ausgabegeräte | – (Pflicht) |
+| Personen | leer = keine Push-Nachricht |
+| Titel / Text | `Lüften` / „{raum} ist fertig gelüftet. Das Fenster kann jetzt geschlossen werden.“ |
+| Nur melden, wenn | leer – z. B. nur tagsüber |
+
+Gemeldet wird jedes Mal, wenn ein Wert unter die Grenze fällt – Fensterkontakte werden nicht geprüft.
 
 ### Person kommt/geht – Einstellungen
 

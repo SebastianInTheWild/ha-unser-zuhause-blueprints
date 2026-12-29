@@ -1,0 +1,148 @@
+blueprint:
+  name: Unser Zuhause – Lüften fertig
+  author: SebastianInTheWild
+  description: >
+    Sagt per Sprachausgabe an und schickt eine Push-Nachricht, wenn ein Raum fertig gelüftet ist, also
+    dessen Sensorwert (z. B. CO₂) unter die Grenze fällt. Jeder Sensor wird einzeln überwacht; in der
+    Nachricht steht der Raum, in dem er ist (Bereich in Home Assistant).
+
+
+    Benötigt für die Push-Nachricht die Integration „Unser Zuhause“ (Versand an Personen).
+  source_url: https://github.com/SebastianInTheWild/ha-unser-zuhause-blueprints/blob/main/blueprints/automation/unser_zuhause/lueften_fertig.yaml
+  domain: automation
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    sensors:
+      name: Sensoren der Räume
+      description: Z. B. die CO₂-Sensoren. Der Raumname kommt aus dem Bereich des Sensors.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+          multiple: true
+    threshold:
+      name: Lüften fertig unter
+      description: In der Einheit des Sensors, bei CO₂ in ppm.
+      default: 450
+      selector:
+        number:
+          min: 0
+          max: 5000
+          step: 0.1
+          mode: box
+    duration:
+      name: Mindestens so lange darunter
+      description: >
+        0 = sofort melden. Bei Sensoren, die oft melden, verhindert z. B. 1 Minute mehrfache Ansagen,
+        wenn der Wert um die Grenze schwankt.
+      default:
+        seconds: 0
+      selector:
+        duration: {}
+    ansage:
+      name: Sprachausgabe
+      icon: mdi:bullhorn
+      input:
+        tts_entity:
+          name: Stimme (TTS)
+          selector:
+            entity:
+              filter:
+                - domain: tts
+        media_players:
+          name: Ausgabegeräte
+          description: Auf diesen Lautsprechern wird angesagt.
+          selector:
+            entity:
+              filter:
+                - domain: media_player
+              multiple: true
+    nachricht:
+      name: Nachricht
+      icon: mdi:message-text
+      input:
+        notify_persons:
+          name: Personen
+          description: Wer die Push-Nachricht bekommt. Leer = keine Push-Nachricht.
+          default: []
+          selector:
+            entity:
+              filter:
+                - domain: person
+              multiple: true
+        title:
+          name: Titel
+          default: Lüften
+          selector:
+            text: {}
+        message:
+          name: Text
+          description: Für Ansage und Push. „{raum}“ wird durch den Raum ersetzt.
+          default: "{raum} ist fertig gelüftet. Das Fenster kann jetzt geschlossen werden."
+          selector:
+            text:
+              multiline: true
+    bedingung:
+      name: Bedingung
+      icon: mdi:filter
+      collapsed: true
+      input:
+        conditions:
+          name: Nur melden, wenn
+          description: Leer lassen für immer – z. B. nur tagsüber oder nur, wenn jemand zuhause ist.
+          default: []
+          selector:
+            condition: {}
+
+# Fallen mehrere Räume kurz nacheinander unter die Grenze, wird nacheinander gemeldet.
+mode: queued
+max: 10
+
+variables:
+  notify_persons: !input notify_persons
+  title: !input title
+  message: !input message
+
+triggers:
+  - trigger: numeric_state
+    entity_id: !input sensors
+    below: !input threshold
+    for: !input duration
+
+conditions:
+  # Kommt ein Sensor nach Neustart oder Funkloch mit niedrigem Wert zurück, wurde nicht gelüftet.
+  - condition: template
+    value_template: >-
+      {{ trigger.from_state is not none
+         and trigger.from_state.state not in ['unavailable', 'unknown'] }}
+  - condition: and
+    conditions: !input conditions
+
+actions:
+  - variables:
+      text: >-
+        {{ message | replace('{raum}', area_name(trigger.entity_id) or trigger.to_state.name) }}
+  # Push zuerst: Sie kommt auch an, wenn ein Lautsprecher nicht erreichbar ist.
+  - alias: Push an die Personen
+    if:
+      - condition: template
+        value_template: "{{ notify_persons | count > 0 }}"
+    then:
+      - action: unser_zuhause.notify
+        continue_on_error: true
+        data:
+          persons: "{{ notify_persons }}"
+          title: "{{ title }}"
+          message: "{{ text }}"
+  - alias: Ansage
+    action: tts.speak
+    target:
+      entity_id: !input tts_entity
+    data:
+      media_player_entity_id: !input media_players
+      message: "{{ text }}"
+      cache: true
+  # Die Ansage ausreden lassen, bevor ein weiterer Raum gemeldet wird.
+  - delay:
+      seconds: 10
